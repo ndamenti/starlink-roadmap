@@ -22,11 +22,12 @@ SC={
 "e4":[
  "Satellites are different. A beam from orbit cannot stop at a license boundary drawn on a map — any more than a floodlight on a helicopter can stop at your fence.",
  "So the rule changes. Instead of a fence at the transmitter, it is a ceiling on interference power arriving on the ground: minus one hundred twenty decibel-watts per square meter per megahertz, measured a meter and a half above the ground, and totaled across the entire fleet.",
+ "Other regulators draw the line elsewhere. Britain's Ofcom sets its ceiling for this band at minus one hundred eleven... and applies it at the border, even inside the licensed frequencies. SpaceX warned that would leave Northern Ireland and south-east England with little or no service. In December, Ookla measured it: phones there reported local Starlink cells at two to three percent of the normal rate. The ceiling holds. And it costs coverage.",
  "Translate that into a phone's antenna and it is roughly minus one hundred twenty-six dBm in a narrowband channel — about where the receiver's own thermal noise already sits. The rule is pinned to the level at which the satellite is no louder than the noise the radio already lives with."],
 "e5":[
  "Now the hard case. The pending eight-hundred-megahertz block sits one megahertz above the receivers of every public-safety radio system in the country.",
  "Here the protection isn't a mask at all. It's a receiver test. Section ninety point six seven two: if a police radio's signal is at least minus one hundred one dBm and its carrier-to-interference ratio drops below twenty decibels, that is unacceptable interference — and the interferer is strictly liable. Twenty-four hours to respond. Forty-eight to fix. Immediate shutdown on a sworn declaration of danger.",
- "Run the satellite cap through that test. At minus one hundred twenty, the public-safety radio keeps a ratio of about twenty to twenty-one and a half decibels — it passes, barely. At the relaxed limits now being floated, it fails. That arithmetic is on the site, with its assumptions labeled.",
+ "Run the satellite cap through that test. At minus one hundred twenty, the public-safety radio keeps a ratio of about twenty to twenty-one and a half decibels — it passes, barely. In October, the FCC proposed relaxing that limit, and asked about minus one hundred fourteen. At that level, it fails. That arithmetic is on the site, with its assumptions labeled.",
  "So the strictest protection in the entire stack is the one SpaceX is about to buy into — and the Cellular band next door already carries an AST satellite grant that imports exactly these rules. The template exists."],
 "e6":[
  "Three things follow, and none of them is an opinion.",

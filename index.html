@@ -59,6 +59,7 @@ const BEAM_MAX_KM = 19.9;
 const BEAM_AREA = Math.PI * (BEAM_KM / 2) * (BEAM_KM / 2); // ~62 km² nadir cell
 const BEAM_AREA_800 = Math.PI * (BEAM_KM_800 / 2) * (BEAM_KM_800 / 2); // ~332 km² nadir cell at 865.5 MHz
 const CHANGELOG = [
+  { v: "v155", d: "Both films re-cut to the measured record. Main film (ten scenes): new chapter \u2018Today\u2019s network, measured\u2019 (86% of texts delivered, ~16 s; 210 ms round trip vs 79 ms; best-quality share 78% \u2192 53%; satellites in view by latitude); the coverage chapter now shows the 15-second drop cycle, ~50% handover completion and ~67\u201370% reconnection within 2 s in place of \u2018handover every 1\u20132 minutes\u2019; the fleet chapter starts from the measured 38\u00b0 median serving elevation; the risk chapter carries the FCC record. Seams short: new UK beat (Ofcom\u2019s \u2212111 dBW/MHz/m\u00b2 border limit; local cells at 2\u20133% of the normal rate) and the FCC\u2019s \u2212114 question. FCC status brought to Dec 17, 2026 everywhere it appeared as a future date: FCC 26-71 adopted Oct 29 (proposes SCS for six more bands incl. 800 MHz ESMR, up to 482 MHz; a proposal, not a rule; comment dates not yet set); SpaceX\u2019s satellite application for 817\u2013824/862\u2013869 filed Oct 27, pending; the Grain transfer accepted for filing Nov 10 (DA 26-1218), one petition to deny and AT&T comments Dec 1, undecided. Source links now point to the documents themselves (Ookla report PDF, FCC 26-71, DA 26-1218, Ofcom\u2019s Dec 2025 statement). Markets table names the operators the Ookla report left unnamed, marked as from operator and press announcements. The Ofcom \u2212111 figure is now labelled as the 1800/2100 MHz value. Stitching panel starts at 1,000 satellites, like the Sawtooth panel." },
   { v: "v154", d: "Ookla Research's December 2026 technical report (112 pages; crowdsourced Android scans in 22 markets + RootMetrics US drive tests) folded in. New tab — Gen1 · Measured — holds only published measurements: the two-shell sky by latitude, the 15-second reassignment cycle behind 78% of dropped links, handover and access success by elevation, spectral efficiency by signal-to-noise, latency and routing, the first signs of beam loading, the FCC 5 dB yardstick, all 22 markets (with the UK cross-border case), and AST and Skylo. Corrections elsewhere: ‘handoff every ~3 minutes, invisible’ removed (measured: new satellite ~44 s, new beam ~16 s, half of handovers completing); ‘served by the highest satellite’ qualified (true 60% of the time); Gen1 beams restated from ~38 km to the measured 40–60 km near overhead (65–100 km at ~30°); fleet restated as ~635 satellites in two shells with the 43° shell at ~352 km; the low-elevation explanation rewritten around access rather than blockage; ‘blind repetition’ replaced by the measured single transmission per block. At today's fleet size every continuity readout now quotes Ookla's orbit-derived figures by latitude instead of the single-shell model, which is kept for future fleets only. Verdict watch list grows to eleven (the 15-second drop; the day/night quality gap). Both films are flagged for re-cut. Not changed: the 2027 beam bracket, the spectrum position, the ground-layer sizing — the report measures Gen1 and does not test them." },
   { v: "v153", d: "Two robustness tools, after Nick asked whether the undisclosed 2027 beam size undermines the site. (1) Serviceability gains a 2027 beam-size selector \u2014 4.4 km floor \u00b7 8.9 km center \u00b7 19.9 km upper \u2014 and the chain now states the beams actually used (the old text always said ~700, even when fewer wide beams fit a patch). (2) The Verdict gains \u2018What would change the verdict?\u2019: ten assumptions (efficiency, beam size, beam count, fleet, lowest usable angle, CBRS, the 800 MHz layer, speed per user, busy-hour activity, elevation treatment), each moved to its bear-side and bull-side end with everything else canonical, plus all-at-once stress rows, showing orbit-alone and hybrid reach and coverage continuity. To make that table honest, the Serviceability equations were lifted into one function (svcModel) that both the tab and the table call \u2014 the canonical outputs are unchanged (9.0 M orbit-alone, 101 M hybrid)." },
   { v: "v152", d: "Today\u2019s D2C fleet altitude corrected site-wide: the first-generation direct-to-cell satellites fly in shells at ~360 km (53\u00b0) and ~358.5 km (43\u00b0) per SpaceX\u2019s own space-safety altitude table, lowered from ~525\u2013535 km under the FCC\u2019s Nov 2024 grant \u2014 not the ~530 km the Gen1 beam arithmetic still assumed. Beam size scales with distance, so the filed Schedule S beam classes now read ~43 / 31 / 22 / 16 km at nadir (\u00bc / \u00bd / 1 / 2 panels) instead of 64 / 45 / 32 / 23, and the whole-array ideal ~11 km instead of ~16. Ookla\u2019s measured ~38 km effective beam doesn\u2019t move \u2014 it is a measurement \u2014 but from ~360 km it sits between the \u00bd- and \u00bc-panel classes, so in-service Gen1 beams stay ~30\u201345 km and are evidently formed on smaller sub-panels than the old reading implied. Updated: the beam-ladder note, the beam-size lab presets, the Beam receipts (altitude, Schedule S, Ookla, arithmetic rows), the Technology generation card and per-satellite budget card (footprint ~1,320 km across, ~4% lit), the \u201860-second\u2019 beam explainer, and the cell-isolation note. The 2027 bracket (4.4 / 8.9 / 19.9 km at 330 km) is computed from aperture alone, so no capacity, serviceability or verdict number changes." },
@@ -145,10 +146,12 @@ const PHASES = [
       { d: "Aug 4, 2026", t: "First post-IPO earnings call: Shotwell confirms terrestrial buildout intent — femtocells on rooftop dish mounts, service “end of next year.”", side: "biz" },
       { d: "Summer 2026", t: "T-Mobile US exclusivity (~$100M multi-year) expires; US Mobile becomes first MVNO with Starlink Mobile.", side: "biz" },
       { d: "Oct 6, 2026", t: "FCC grants the next-generation Starlink Mobile system — 15,000 D2C satellites (DA 26-1078, GN 25-340).", side: "reg" },
-      { d: "Oct 8, 2026", t: "SpaceX agrees to buy 100% of Grain's 800 MHz (817–824 / 862–869, up to 2×7 MHz, ~$8B reported) — FCC consent pending. Same day: the draft D2D NPRM proposing SCS eligibility for the band circulates for the Oct 29 vote.", side: "reg" },
+      { d: "Oct 8, 2026", t: "SpaceX agrees to buy 100% of Grain's 800 MHz (817–824 / 862–869, up to 2×7 MHz, ~$8B reported) — FCC consent pending. Same day: the draft D2D NPRM proposing SCS eligibility for the band circulates for the Oct 29 vote. Transfer applications filed Oct 9.", side: "reg" },
+      { d: "Oct 27, 2026", t: "SpaceX files to add 817–824 / 862–869 MHz to its Starlink Mobile satellite authorization, with waiver requests — ahead of the Dec 4 deadline that keeps the satellite build-out path open. Still pending.", side: "reg" },
       { d: "Oct 22, 2026", t: "Bloomberg: SpaceX in talks with tower owners incl. Crown Castle for ≥80,000 US cell sites — about half the national tower base; the physical shape of a terrestrial fourth carrier (reported, no deal signed).", side: "biz" },
       { d: "Oct 26, 2026", t: "Vivo launches in Brazil — the 17th consumer market. Starlink Mobile is now measured in 22 countries and territories across six continents.", side: "biz" },
-      { d: "Oct 30, 2026", t: "FCC releases the D2D NPRM (FCC 26-71), seeking comment on how to set and measure performance requirements — signal quality, uplink speed, and the use of crowdsourced data.", side: "reg" },
+      { d: "Oct 29–30, 2026", t: "FCC adopts and releases the D2D NPRM (FCC 26-71, no dissent). It proposes six more bands for satellite-to-phone use — up to 482 MHz, the 800 MHz ESMR block among them — a preference for relaxing the −120 out-of-band limit, and seeks comment on performance requirements (5 dB signal quality at years 2 and 4, 10 dB at year 9). A proposal, not a rule.", side: "reg" },
+      { d: "Nov 10 – Dec 8, 2026", t: "FCC accepts the Grain → SpaceX transfer for filing (DA 26-1218). Dec 1: one petition to deny, and AT&T asks for fuller review and build-out detail. Dec 8: SpaceX and Grain respond. No decision yet.", side: "reg" },
       { d: "Dec 2026", t: "Ookla Research publishes the first large-scale measurement of the Gen1 network: a 15-second cycle behind 78% of dropped links, handovers completing half the time, 3.5 satellites in view at 40° latitude and 1.5 at the equator, and US signal quality falling as traffic arrives.", side: "space" },
     ],
     gates: [
@@ -287,7 +290,7 @@ const BANDS = [
     lo: 817, hi: 824,
     pair: [862, 869],
     own: "Agreed — ~$8B reported (Oct 8, 2026); FCC consent pending",
-    note: "The low-band piece: 2×7 MHz at 817–824 ↑ / 862–869 ↓, the former Nextel ESMR block, bought from Grain Management. Three gates remain: FCC consent to the transfer, SCS eligibility for the band (the draft NPRM for the Oct 29 vote proposes adding it; today it is NOT an SCS band), and an 800 MHz-capable payload (aperture undisclosed). Handsets are already done — LTE B26 / NR n26 contain the block, and every current US iPhone lists both. Physics prices the reach: on the same aperture an 800 MHz beam is ×2.31 wider than 2 GHz (~21 km vs ~9 km), so ~5.3× the area per beam — owned coverage in both directions, not capacity. Neighbors are the regulatory fight: public-safety receivers sit 1 MHz below the downlink (guard 861–862), and strict-liability rules (§§90.672–90.675) apply.",
+    note: "The low-band piece: 2×7 MHz at 817–824 ↑ / 862–869 ↓, the former Nextel ESMR block, bought from Grain Management. Three gates remain: FCC consent to the transfer, SCS eligibility for the band (the FCC proposed adding it on Oct 29, 2026 in FCC 26-71; until a final rule it is NOT an SCS band), and an 800 MHz-capable payload (aperture undisclosed). Handsets are already done — LTE B26 / NR n26 contain the block, and every current US iPhone lists both. Physics prices the reach: on the same aperture an 800 MHz beam is ×2.31 wider than 2 GHz (~21 km vs ~9 km), so ~5.3× the area per beam — owned coverage in both directions, not capacity. Neighbors are the regulatory fight: public-safety receivers sit 1 MHz below the downlink (guard 861–862), and strict-liability rules (§§90.672–90.675) apply.",
     color: C.amber, status: "pending",
   },
 ];
@@ -295,7 +298,7 @@ const BANDS = [
 /* Ledger: role of each range under each configuration */
 const LEDGER = [
   { f: "817–824 (ESMR)", sat: { t: "PENDING — satellite uplink once SCS-eligible + payload flies: the first owned uplink legacy phones already transmit (B26)", s: "off" }, ter: { t: "PENDING — B26/n26 uplink on the macro grid after FCC consent", s: "off" }, hot: true },
-  { f: "862–869 (ESMR)", sat: { t: "PENDING — satellite downlink, G-block-class on ~21 km beams; NPRM proposes SCS eligibility (vote Oct 29)", s: "off" }, ter: { t: "PENDING — low-band coverage anchor on macro towers (1 kW ERP class)", s: "off" }, hot: true },
+  { f: "862–869 (ESMR)", sat: { t: "PENDING — satellite downlink, G-block-class on ~21 km beams; FCC proposed SCS eligibility Oct 29, 2026 (FCC 26-71); not yet a rule", s: "off" }, ter: { t: "PENDING — low-band coverage anchor on macro towers (1 kW ERP class)", s: "off" }, hot: true },
   { f: "1695–1710", sat: { t: "future supplemental UL from orbit (SUL — pending NTN + FCC)", s: "off" }, ter: { t: "n70 uplink — phone → femtocell", s: "up" }, hot: false },
   { f: "1915–1920 (H)", sat: { t: "stranded: no phone transmits it — FCC: needs standards + equipment (or relief)", s: "off" }, ter: { t: "PCS-adjacent uplink — no handset band covers it (B25 ends at 1915)", s: "off" }, hot: true },
   { f: "1995–2000 (H)", sat: { t: "future satellite DL (pending NTN standardization)", s: "off" }, ter: { t: "n70 downlink (bottom 5 MHz)", s: "down" }, hot: false },
@@ -361,7 +364,7 @@ const READINESS = {
       h: ["ok", "ok", "ok", "ok"],
       o: ["no", "pend", "pend", "pend"],
       t: ["pend", "pend*", "ok*", "ok*"],
-      note: "Handsets already done — B26/n26 in every current US iPhone. Orbit gated on three things: FCC consent to the Grain transfer, SCS eligibility for 817–824/862–869 (draft NPRM, vote Oct 29, 2026; D2D filing due Dec 4), and an 800 MHz-capable payload (undisclosed). Terrestrial unlocks at FCC consent (timing TBD; projection) — the natural macro-grid coverage anchor.",
+      note: "Handsets already done — B26/n26 in every current US iPhone. Orbit gated on three things: FCC consent to the Grain transfer, SCS eligibility for 817–824/862–869 (proposed Oct 29, 2026 in FCC 26-71; SpaceX's satellite application for the band filed Oct 27, pending), and an 800 MHz-capable payload (undisclosed). Terrestrial unlocks at FCC consent (timing TBD; projection) — the natural macro-grid coverage anchor.",
     },
   ],
 };
@@ -684,7 +687,7 @@ const QUOTES_BEAR = [
 ];
 
 const BENCHMARKS = [
-  { t: "FCC consent to the Grain 800 MHz transfer + SCS eligibility for 817–824/862–869", why: "The low-band base case. NPRM vote Oct 29, 2026; complete D2D filing due Dec 4 to qualify for the satellite build-out path. Until then, owned low band is a term sheet." },
+  { t: "FCC consent to the Grain 800 MHz transfer + SCS eligibility for 817–824/862–869", why: "The low-band base case. Status at Dec 17, 2026: the FCC proposed SCS eligibility on Oct 29 (FCC 26-71; comment dates not yet set); SpaceX filed its satellite application for the band on Oct 27, ahead of the Dec 4 deadline, with no FCC finding yet that it is complete; the transfer drew a petition to deny and AT&T comments on Dec 1. Nothing is decided — owned low band is still a term sheet." },
   { t: "Tower leases actually signing (≥80k sites reported in talks — Crown Castle et al.; the sized floor needs ~18k in the 42 metro clusters)", why: "The tell that the terrestrial build is real — and the count is the tell within the tell: ~18k sites floors the metros, ~40k is a carrier-scale grid, 80k is national ambition (Serviceability → Tier 3). Spectrum can sit in escrow; a signed anchor-tenant MLA at T-Mobile-grid scale cannot. DISH's 2020 Crown Castle deal (20k towers) is the quarter-scale precedent." },
   { t: "A Big-Three MVNO or Charter offload deal", why: "Instant urban coverage while the hybrid network matures — the single biggest accelerant." },
   { t: "Starship cadence reaching ~4 launches/month", why: "Gates V3, global D2D, and every headline capacity number. If cadence lags, discount all claims." },
@@ -821,7 +824,7 @@ function StoryTab({ phase, setPhase }) {
           it is.
         </p>
         <div className="hilite">
-          <button className="hiliteBtn" onClick={() => window.__navTo("video", "")}>▸ Watch the film — 8:03</button>
+          <button className="hiliteBtn" onClick={() => window.__navTo("video", "")}>▸ Watch the film — 9:36</button>
           <button className="hiliteBtn" onClick={() => window.__navTo("physics", "phy-ladder")}>▸ The speed ladder — fact vs claim</button>
           <button className="hiliteBtn" onClick={() => window.__navTo("coverage", "cov-6-stitching")}>▸ The strip machine — watch the network run</button>
           <button className="hiliteBtn" onClick={() => window.__navTo("coverage", "cov-1b-lab")}>▸ Beam size — the lab and its receipts</button>
@@ -1177,7 +1180,7 @@ function SeamsPanel() {
         <text x={x3(874)} y="20" textAnchor="end" fill={C.dim} style={{ fontSize: 8.5, fontFamily: "var(--mono)" }}>MHz</text>
         <line x1={x3(851)} y1="70" x2={x3(861)} y2="70" stroke={C.red} strokeWidth="2" />
         <text x={x3(851)} y="82" fill={C.red} style={{ fontSize: 8.5, fontFamily: "var(--mono)" }}>§90.672 receiver test: protected at ≥ −101 dBm if C/(I+N) ≥ 20 dB — not a mask</text>
-        <text x={x3(862)} y="98" fill={C.green} style={{ fontSize: 8.5, fontFamily: "var(--mono)" }}>from orbit: the −120 dBW/m²/MHz SCS cap applies once the band is SCS-eligible (NPRM vote Oct 29)</text>
+        <text x={x3(862)} y="98" fill={C.green} style={{ fontSize: 8.5, fontFamily: "var(--mono)" }}>from orbit: the −120 dBW/m²/MHz SCS cap applies once the band is SCS-eligible (proposed Oct 29, FCC 26-71)</text>
       </svg>
 
       <div className="statL" style={{ margin: "10px 0 4px" }}>The low-band seam neighborhood — around the pending 800 MHz uplink (to scale) <span style={{ color: C.amber }}>· the phone transmits here; the satellite is the one listening</span></div>
@@ -1251,7 +1254,7 @@ function SeamsPanel() {
         into a ceiling on interference power actually delivered to the ground (−120 dBW/m²/MHz).
         <br /><br />
         <strong>What such a ceiling does to coverage has now been measured — in the UK.</strong> Ofcom caps the power
-        reaching the ground from all satellites at −111 dBW/MHz/m² outside the licensed frequencies and, at any
+        reaching the ground from all satellites at −111 dBW/MHz/m² (its figure for O2's 1800 MHz band) outside the licensed frequencies and, at any
         neighbour's border or coastline, on them too. SpaceX warned it would have to cut power and keep beams off border
         cells. Ookla's December 2026 data show the result: O2 phones in Northern Ireland and south-east England report a
         local Starlink cell at 2–3% of the rate in comparable places far from a neighbour, 29% at 75–100 km and 66% at
@@ -2445,13 +2448,14 @@ function mulberry(seed) {
 /* Central source registry: card-level citation chips draw from here.
    k: primary = FCC/company documents; claim = company statements; derived = computed in this site. */
 const OOKLA26 = [
-  { t: "Kehoe, L. (Dec 2026). Measuring Starlink Mobile Coverage, Connection Reliability and Recovery from Crowdsourced and Controlled Data. Ookla Research, Technical Report", u: "https://www.ookla.com/research", k: "primary" },
+  { t: "Kehoe, L. (Dec 2026). Measuring Starlink Mobile Coverage, Connection Reliability and Recovery from Crowdsourced and Controlled Data. Ookla Research, Technical Report", u: "https://www.ookla.com/s/media/2026/12/ookla-starlink-mobile-technical-report-december-2026.pdf", k: "primary" },
   { t: "Garcia-Cabeza et al. (2026) — Direct-to-Cell: A First Look… IEEE Communications Magazine 64(6) (the −121 vs −97 dBm comparison)", u: "https://doi.org/10.1109/MCOM.001.2500350", k: "primary" },
   { t: "Baude et al. (2026) — Satellite Beam Reconfigurations: Insights from Starlink Direct-to-Cell Measurements, arXiv:2612.00709", u: "https://arxiv.org/abs/2612.00709", k: "primary" },
   { t: "Chen et al. (2026) — Effect of Doppler on Direct-to-Cell, arXiv:2611.11065", u: "https://arxiv.org/abs/2611.11065", k: "primary" },
   { t: "Liu et al. (2026) — A Variegated Look at Direct-to-Cell Satellites in the Wild, Proc. ACM POMACS 10(1)", u: "https://doi.org/10.1145/3788086", k: "primary" },
-  { t: "Ofcom (Dec 9, 2025) — Enabling satellite Direct to Device services in Mobile spectrum bands, final statement", u: "https://www.ofcom.org.uk/", k: "primary" },
-  { t: "FCC 26-71 (Oct 30, 2026) — D2D / Supplemental Coverage from Space NPRM (performance-requirement measurement)", u: "https://www.fcc.gov/", k: "primary" },
+  { t: "Ofcom (Dec 9, 2025) — Enabling satellite Direct to Device services in Mobile spectrum bands, final statement", u: "https://www.ofcom.org.uk/siteassets/resources/documents/consultations/category-1-10-weeks/consultation-enabling-satellite-direct-to-device-services-in-mobile-spectrum-bands/main-documents/dec2025/statement---enabling-satellite-direct-to-device-connectivity-in-mobile-spectrum-bands.pdf", k: "primary" },
+  { t: "FCC 26-71 (adopted Oct 29, released Oct 30, 2026) — Unleashing Licensed Spectrum for Direct-to-Device NPRM, GN Dockets 26-281 / 23-65", u: "https://docs.fcc.gov/public/attachments/FCC-26-71A1.pdf", k: "primary" },
+  { t: "FCC DA 26-1218 (Nov 10, 2026) — public notice: SpaceX–Grain 800 MHz transfer accepted for filing, WT Docket 26-313", u: "https://docs.fcc.gov/public/attachments/DA-26-1218A1.pdf", k: "primary" },
 ];
 const SRC = {
   ookla26: OOKLA26,
@@ -2459,7 +2463,8 @@ const SRC = {
     { t: "Grain press release — definitive agreement to sell 800 MHz portfolio to SpaceX (Oct 8, 2026)", u: "https://www.prnewswire.com/news-releases/grain-management-announces-definitive-agreement-to-sell-nationwide-800-mhz-spectrum-portfolio-to-spacex-302902974.html", k: "primary" },
     { t: "SpaceX/Grain FCC narrative — transfer of control, SCS modification filing (Oct 8, 2026)", u: "https://sxcontent9668.azureedge.us/cms-assets/assets/FCC_Narrative_10_8_26_f63e78e026.pdf", k: "primary" },
     { t: "FCC DA 26-653 (Jul 1, 2026) — T-Mobile/Grain order: partner deadlines, build-out, SCS waivers deferred", u: "https://docs.fcc.gov/public/attachments/DA-26-653A1.pdf", k: "primary" },
-    { t: "FCC draft D2D NPRM — proposes SCS at 817–824/862–869 (vote Oct 29, 2026)", u: "https://docs.fcc.gov/public/attachments/DOC-425711A1.pdf", k: "primary" },
+    { t: "FCC 26-71 (adopted Oct 29, 2026) — D2D NPRM, ¶21 proposes SCS at 817–824/862–869", u: "https://docs.fcc.gov/public/attachments/FCC-26-71A1.pdf", k: "primary" },
+    { t: "FCC DA 26-1218 (Nov 10, 2026) — Grain → SpaceX transfer accepted for filing; SpaceX SCS application for the band filed Oct 27 (fn. 1)", u: "https://docs.fcc.gov/public/attachments/DA-26-1218A1.pdf", k: "primary" },
     { t: "FCC 04-168 (2004) — 800 MHz rebanding; the ESMR block", u: "https://docs.fcc.gov/public/attachments/FCC-04-168A1.pdf", k: "primary" },
     { t: "47 CFR 2.106 NG33A — SCS-eligible bands (ESMR absent today)", u: "https://www.ecfr.gov/current/title-47/section-2.106", k: "primary" },
     { t: "Apple — iPhone cellular bands: LTE 26 / NR n26 on all current US models", u: "https://www.apple.com/iphone/cellular/", k: "primary" },
@@ -2522,7 +2527,7 @@ const SRC = {
     { t: "FCC Schedule S (SAT-MOD-20230207-00021) — 29/32/35/38 dBi beam-class ladder, UL+DL, 0° & 35° scan patterns", u: "https://fcc.report/IBFS/SAT-MOD-20230207-00021", k: "primary" },
     { t: "SpaceX space safety — constellation altitudes: V1 DTC shells at 360 km (53°) and 358.5 km (43°), mean semi-major axis", u: "https://space-safety.starlink.com/docs/space-safety-articles/constellation_altitudes/", k: "primary" },
     { t: "SpaceNews (Nov 2024) — FCC lets Gen2 satellites operate at 340–360 km, down from 525–535 km", u: "https://spacenews.com/?p=509427", k: "claim" },
-    { t: "Ookla Research (Kehoe, Dec 2026) — technical report: beams 1,150–3,000 km² near overhead (40–60 km across), 3,300–8,000 km² at ~30°", u: "https://www.ookla.com/research", k: "primary" },
+    { t: "Ookla Research (Kehoe, Dec 2026) — technical report: beams 1,150–3,000 km² near overhead (40–60 km across), 3,300–8,000 km² at ~30°", u: "https://www.ookla.com/s/media/2026/12/ookla-starlink-mobile-technical-report-december-2026.pdf", k: "primary" },
     { t: "Ookla via ISPreview (Aug 2026) — earlier preview: ~19 km effective radius near-nadir", u: "https://www.ispreview.co.uk/index.php/2026/08/ookla-maps-size-of-starlinks-direct-to-cell-4g-mobile-satellite-beams.html", k: "claim" },
   ],
   nextgen: [
@@ -2564,7 +2569,7 @@ const SRC = {
   speeds: [
     { t: "Teslarati — Pica (ITU): “peak speeds of 150Mbps per user”", u: "https://www.teslarati.com/spacex-starlink-direct-to-cell-150mbps-target/", k: "claim" },
     { t: "UPM measurements (Garcia-Cabeza et al., IEEE Communications Magazine 64(6), 2026) — mean spectral efficiency ~0.52 bps/Hz; ~3.1 Mbps/beam today", u: "https://doi.org/10.1109/MCOM.001.2500350", k: "primary" },
-    { t: "Ookla Research (Kehoe, Dec 2026) — downlink 0.26–2.02 bps/Hz by signal-to-noise; terrestrial 4G 1.1–2.2× more per hertz", u: "https://www.ookla.com/research", k: "primary" },
+    { t: "Ookla Research (Kehoe, Dec 2026) — downlink 0.26–2.02 bps/Hz by signal-to-noise; terrestrial 4G 1.1–2.2× more per hertz", u: "https://www.ookla.com/s/media/2026/12/ookla-starlink-mobile-technical-report-december-2026.pdf", k: "primary" },
     { t: "The Register — “20× throughput / 100-fold capacity” (capacity multipliers, not per-Hz claims)", u: "https://www.theregister.com/2025/09/09/spacex_echostar_spectrum_deal/", k: "claim" },
   ],
   auctions: [
@@ -4663,8 +4668,8 @@ function StitchPanel() {
       <div className="tglRow" style={{ alignItems: "center", marginBottom: 6 }}>
         <label className="sliderL" style={{ flex: 2, minWidth: 260 }}>
           D2C fleet (global): <strong>{fleet.toLocaleString()}</strong> — ~{satsUS.toFixed(0)} over CONUS at any instant
-          <input type="range" min="650" max="15000" step="50" value={fleet} onChange={(e) => setFleet(+e.target.value)} />
-          <ContinuityBar fleet={fleet} min={650} max={15000} />
+          <input type="range" min="1000" max="15000" step="50" value={fleet} onChange={(e) => setFleet(+e.target.value)} />
+          <ContinuityBar fleet={fleet} min={1000} max={15000} />
         </label>
         <label className="sliderL" style={{ flex: 1, minWidth: 180 }}>
           Time speed: <strong>{spd === 0 ? "paused" : "×" + spd}</strong> <span style={{ color: C.dim, fontSize: 11 }}>(0 = pause · 5 = near-real motion · 100 = max)</span>
@@ -6471,8 +6476,8 @@ function MeasuredTab() {
           ["Chile · Peru", "Entel", "End of 2025", "+0.7 dB and +0.3 dB vs Australia. Highest satellite serves 74% / 73% of the time. Southern Chile (53°S) is served by the 53° shell alone. Chile: 25% at best quality."],
           ["United Kingdom", "Virgin Media O2", "Feb 2026", "Weakest signal measured: −4.0 dB vs Australia on the same models. Almost no local cells near borders — see below."],
           ["Philippines", "Globe", "Jun–Oct 2026", "−1.2 dB vs Australia on like models. Cells span 99.7% of land. Low latitude: more time with only low satellites in view."],
-          ["Kazakhstan", "not named in the report", "Jun–Oct 2026", "+1.6 dB vs Australia — the strongest measured. Spans 41–55°N: the south sees both shells, Astana almost only the 53° shell."],
-          ["DR Congo · Uganda · Ecuador · Costa Rica · Panama · Bangladesh", "not named in the report", "Jun–Oct 2026", "Equatorial and low-latitude launches. Costa Rica −0.8 dB, Ecuador −1.2 dB. At these latitudes no satellite is ≥25° up for 5–8% of the time, in brief, frequent gaps."],
+          ["Kazakhstan", "Beeline Kazakhstan (VEON) · press reports", "Jun–Oct 2026", "+1.6 dB vs Australia — the strongest measured. Spans 41–55°N: the south sees both shells, Astana almost only the 53° shell."],
+          ["DR Congo · Uganda · Ecuador · Costa Rica · Panama · Bangladesh", "Airtel (DR Congo, Uganda) · CNT (Ecuador) · Liberty (Costa Rica) · +Móvil (Panama) · Banglalink (Bangladesh) — from operator and press announcements, not the Ookla report", "Jun–Oct 2026", "Equatorial and low-latitude launches. Costa Rica −0.8 dB, Ecuador −1.2 dB. At these latitudes no satellite is ≥25° up for 5–8% of the time, in brief, frequent gaps."],
           ["Brazil", "Vivo", "Trial Jul 2026 · launch Oct 26, 2026", "−1.7 dB vs Australia. Highest satellite serves only 48% of the time. Poor-quality share 8% → 39% across the launch."],
           ["Jamaica · Spain · Venezuela", "emergency activations", "—", "In La Guaira, Venezuela, 486 satellites served one ground cell under a single cell identity over eight weeks. Jamaica used hundreds of identities."],
           ["Italy", "Fastweb + Vodafone", "Trial", "One ground cell; one cell identity in 96% of readings across more than 200 satellites."],
@@ -6484,8 +6489,8 @@ function MeasuredTab() {
         <div className="bench" style={{ marginTop: 14, borderLeft: `2px solid ${C.red}` }}>
           <div className="benchT">The UK — a regulator's power limit you can see in the data</div>
           <div className="benchW" style={{ color: "#C7D1E2" }}>
-            Ofcom's licence caps the power reaching the ground from all satellites at −111 dBW/MHz/m² outside the
-            licensed 1800 MHz frequencies — and, at the border or coastline of any neighbouring country or territory,
+            Ofcom's licence caps the power reaching the ground from all satellites at −111 dBW/MHz/m² (the figure for the
+            1800 and 2100 MHz bands; other bands differ) outside the licensed 1800 MHz frequencies — and, at the border or coastline of any neighbouring country or territory,
             on the licensed frequencies too. SpaceX told Ofcom it would have to cut power before reaching a border,
             avoid placing beams on border cells, and that Northern Ireland and the south-east would “likely see little
             to no meaningful” service. Ofcom kept the limits.
@@ -6584,7 +6589,7 @@ function MeasuredTab() {
 const REG_RISKS = [
   {
     t: "Grain 800 MHz: FCC transfer consent + SCS eligibility",
-    when: "Agreement Oct 8, 2026 · NPRM vote Oct 29 · D2D filing due Dec 4, 2026",
+    when: "Agreement Oct 8, 2026 · SCS eligibility proposed Oct 29 · satellite application filed Oct 27 · transfer contested, undecided at Dec 17, 2026",
     sev: "the low-band base case",
     sc: "amber",
     unlocks: "Owned spectrum in both directions that every B26 phone already speaks — the first owned legacy-phone uplink — plus the macro-grid terrestrial anchor (build-out: 33% POPs by Jul 2029 / 66% by Jul 2034, or the satellite metrics path if filed by Dec 4).",
@@ -6662,7 +6667,7 @@ const REG_SECURED = [
 ];
 
 const REG_PENDING = [
-  "Grain 800 MHz transfer (817–824 / 862–869, up to 2×7 MHz) — definitive agreement Oct 8, 2026; FCC consent pending; SCS waivers deferred until the D2D application (DA 26-653 ¶49); draft NPRM proposing SCS eligibility on the Oct 29 agenda",
+  "Grain 800 MHz transfer (817–824 / 862–869, up to 2×7 MHz) — definitive agreement Oct 8, 2026; FCC consent pending; SCS waivers deferred until the D2D application (DA 26-653 ¶49); SCS eligibility proposed Oct 29, 2026 (FCC 26-71 ¶21); SpaceX SCS application for the band filed Oct 27 (pending); transfer accepted for filing Nov 10 (DA 26-1218), petition to deny + AT&T comments Dec 1",
   { t: "GN Docket 25-340 — the deferred waivers", d: "§2.106 (MSS allocation supporting 2000–2020 downlink flexibility) and §25.115 (treating AWS-4 handsets as licensed earth stations). Until granted, full satellite flexibility on AWS-4 isn't buttoned up.", s: "part" },
   { t: "Satellite treatment for H-block & AWS-3", d: "Both are terrestrial licenses today; orbital use needs FCC Earth-to-space treatment — the same playbook already running for the 2 GHz block, not yet started here.", s: "part" },
   { t: "Consummation by Nov 30, 2027 + $2.4B escrow", d: "Step-two closing deadline; escrow funds within 30 days of close. EchoStar calls it an 'unprecedented involuntary escrow' — litigation is a live risk to the timeline.", s: "part" },
@@ -6690,20 +6695,21 @@ const SEAMS_CHAPTERS = [
   ["0:00", 0.0, "The question"],
   ["0:24", 24.0, "Fences, not gaps"],
   ["1:10", 70.3, "Hardened edges & the one accident"],
-  ["1:47", 107.3, "Satellites: the cap on the ground"],
-  ["2:34", 154.2, "800 MHz & public safety"],
-  ["3:45", 225.1, "Three things follow"],
+  ["1:47", 107.3, "Satellites: the cap on the ground — and the UK"],
+  ["3:00", 180.9, "800 MHz & public safety"],
+  ["4:16", 256.7, "Three things follow"],
 ];
 const VIDEO_CHAPTERS = [
   ["0:00", 0.0, "The pitch"],
   ["0:24", 24.0, "Spectrum & the density dilemma"],
   ["1:40", 101.0, "The physics wall"],
   ["2:17", 137.8, "Coverage & the strip machine"],
-  ["2:47", 167.8, "Fleet growth & frequency reuse"],
-  ["3:48", 228.9, "The low band — what 800 MHz buys"],
-  ["4:46", 286.1, "The ground layer — the capstone"],
-  ["6:33", 393.3, "What could break it"],
-  ["7:39", 459.3, "The verdict"],
+  ["3:06", 186.4, "Fleet growth & frequency reuse"],
+  ["4:09", 249.2, "Today's network, measured"],
+  ["5:14", 314.7, "The low band — what 800 MHz buys"],
+  ["6:12", 372.0, "The ground layer — the capstone"],
+  ["7:59", 479.1, "What could break it"],
+  ["9:11", 551.6, "The verdict"],
 ];
 
 function VideoTab() {
@@ -6730,20 +6736,19 @@ function VideoTab() {
   return (
     <div>
       <div className="card" style={{ borderTop: `2px solid ${C.amber}` }}>
-        <div className="eyebrow" style={{ color: C.amber }}>The film — 8:03 · the whole argument in one sitting · v2, Oct 2026</div>
+        <div className="eyebrow" style={{ color: C.amber }}>The film — 9:36 · the whole argument in one sitting · v3, re-cut Dec 2026</div>
         <p className="body" style={{ margin: 0 }}>
           Every scene below is drawn from this site's own data and models — the census raster, the beam geometry, the
           reuse thresholds, the small-cell counts, the 800 MHz layer and the tower talks. Watch it straight through, or jump by chapter; then open the matching
           tab and move the numbers yourself.
         </p>
       </div>
-      <div className="mNote" style={{ borderColor: C.red }}>
-        <span className="mNoteK" style={{ color: C.red }}>FLAGGED FOR RE-CUT · Dec 2026</span>
-        <span>This film predates Ookla's December 2026 technical report and does not yet reflect it. Treat as superseded: Gen1 beam size
-          (now measured at 40–60 km near overhead), the fleet (~635 satellites in two shells, not a single 53° shell), satellite changes
-          shown as seamless (measured: a 15-second reassignment grid, half of handovers completing), and the absence of measured latency,
-          loading and international results. Until the re-cut, the{" "}
-          <button className="nextlink" style={{ display: "inline", margin: 0, padding: 0 }} onClick={() => window.__navTo("measured", "meas-intro")}>Measured tab</button> is the current word.</span>
+      <div className="mNote">
+        <span className="mNoteK">RE-CUT · Dec 2026</span>
+        <span>Re-cut for Ookla's December 2026 technical report. New chapter, <em>Today's network, measured</em>: texts, latency, loading and
+          latitude on the satellites flying now. The coverage chapter now shows the measured 15-second drop cycle and handover success, the fleet
+          chapter starts from the measured 38° serving elevation, and the risk chapter carries the FCC record to mid-December. Full figures are on the{" "}
+          <button className="nextlink" style={{ display: "inline", margin: 0, padding: 0 }} onClick={() => window.__navTo("measured", "meas-intro")}>Measured tab</button>.</span>
       </div>
       <div className="card" style={{ padding: 10 }}>
         <video id="roadmap-video" controls preload="metadata" poster="video-poster.jpg"
@@ -6765,7 +6770,7 @@ function VideoTab() {
       </div>
 
       <div className="card" id="video-seams" style={{ borderTop: `2px solid ${C.red}`, marginTop: 18 }}>
-        <div className="eyebrow" style={{ color: C.red }}>Short film — How adjacent spectrum is protected · 4:31</div>
+        <div className="eyebrow" style={{ color: C.red }}>Short film — How adjacent spectrum is protected · 5:03</div>
         <p className="body" style={{ margin: 0 }}>
           For anyone who assumes a satellite transmitter must trample its neighbors: the US band plan has no guard bands
           by design, and what replaces them is a set of enforceable numbers — emission masks at the licence edge, a
@@ -6775,11 +6780,11 @@ function VideoTab() {
             onClick={() => window.__navTo("spectrum", "spec-seams")}>Spectrum → The seams</button>.
         </p>
       </div>
-      <div className="mNote" style={{ borderColor: C.red }}>
-        <span className="mNoteK" style={{ color: C.red }}>FLAGGED FOR RE-CUT · Dec 2026</span>
-        <span>The rules in this film are unchanged, but it should gain the first measured example of a ground-level power ceiling shaping
-          coverage: the UK, where Ofcom's cross-border limit leaves border regions with local cells at 2–3% of the normal rate
-          (Ookla, Dec 2026).</span>
+      <div className="mNote">
+        <span className="mNoteK">RE-CUT · Dec 2026</span>
+        <span>Re-cut to add the first measured example of a ground-level power ceiling shaping coverage: the UK, where Ofcom's cross-border
+          limit leaves border regions reporting local cells at 2–3% of the normal rate (Ookla, Dec 2026). The 800 MHz chapter now reflects
+          the FCC's October 2026 proposal to relax the out-of-band limit.</span>
       </div>
       <div className="card" style={{ padding: 10 }}>
         <video id="seams-video" controls preload="metadata" poster="seams-poster.jpg"
@@ -8368,8 +8373,8 @@ function StarlinkMobileRoadmap() {
           skeptics included.
         </p>
         <a className="srcA" href="sources.html">Sources &amp; citations →</a>
-        <span className="buildTag">build v154 · Gen1, measured — Ookla's December 2026 report, folded in</span>
-          <div style={{ marginTop: 6 }}><span style={{ display: "inline-block", fontFamily: "var(--mono)", fontSize: 10.5, color: C.amber, border: `1px solid ${C.amber}`, borderRadius: 5, padding: "2px 8px", opacity: 0.9 }}>Base case: assumes SpaceX acquires Grain's 800 MHz licenses (pending) · agreement Oct 8 · NPRM vote Oct 29 · D2D filing due Dec 4, 2026</span></div>
+        <span className="buildTag">build v155 · films re-cut to the measured record · FCC status to Dec 17</span>
+          <div style={{ marginTop: 6 }}><span style={{ display: "inline-block", fontFamily: "var(--mono)", fontSize: 10.5, color: C.amber, border: `1px solid ${C.amber}`, borderRadius: 5, padding: "2px 8px", opacity: 0.9 }}>Base case: assumes SpaceX acquires Grain's 800 MHz licenses (pending) · agreement Oct 8 · FCC proposed satellite use of the band Oct 29 · SpaceX filed Oct 27 · transfer contested, undecided at Dec 17, 2026</span></div>
         <details style={{ marginTop: 8, position: "relative", zIndex: 30, background: C.ink, borderRadius: 4 }}>
           <summary style={{ cursor: "pointer", fontFamily: "var(--mono)", fontSize: 10, letterSpacing: "0.1em", color: C.dim }}>CHANGELOG</summary>
           {CHANGELOG.map((c) => (

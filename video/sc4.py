@@ -47,7 +47,7 @@ def strip_machine(d,t0,t,x,y,w,h,a):
         d.rounded_rectangle([(px-6)*SS,(py-10)*SS,(px+6)*SS,(py+10)*SS],2*SS,fill=al(TEXT,a))
         d.ellipse([(px-14)*SS,(py-18)*SS,(px+14)*SS,(py+18)*SS],outline=al(c,a),width=3*SS)
 def frame(t):
-    im,d=canvas(); b=[B(i) for i in range(4)]
+    im,d=canvas(); b=[B(i) for i in range(5)]
     a=fade(t,0.3,1e9,0.6); strip=t>b[2][0]-0.3
     head(d,t,"HOW COVERAGE ACTUALLY WORKS","one satellite · ~700 beams · ~8.9 km each at nadir",0.2,1e9)
     cx,cy=(560 if strip else 780),560
@@ -69,7 +69,35 @@ def frame(t):
     else:
         sa=fade(t,b[2][0]-0.2,1e9,0.5); strip_machine(d,b[2][0],t,960,150,880,560,sa)
         panel(d,960,740,1840,900,sa)
-        d.text((1000*SS,770*SS),"CELLS STAY FIXED TO THE GROUND",font=mono(15),fill=al(DIM,sa)); d.text((1000*SS,800*SS),"handover every 1–2 minutes",font=fnt(26,True),fill=al(GREEN,sa)); d.text((1000*SS,850*SS),"the satellites sweep; the cells don't move",font=mono(15),fill=al(DIM,sa))
-    if t>b[3][0]-0.2: d.text((90*SS,980*SS),"continuous coverage — stitched from moving parts",font=fnt(28),fill=al(TEXT,fade(t,b[3][0]-0.1,1e9,0.5)))
+        d.text((1000*SS,770*SS),"CELLS STAY FIXED TO THE GROUND",font=mono(15),fill=al(DIM,sa)); d.text((1000*SS,800*SS),"the satellites sweep; the cells don't move",font=fnt(26,True),fill=al(GREEN,sa)); d.text((1000*SS,850*SS),"measured today: a new beam every ~16 s · a new satellite every ~44 s",font=mono(15),fill=al(DIM,sa))
+    if t>b[3][0]-0.5:
+        ma=fade(t,b[3][0]-0.4,1e9,0.6); im2,d2=canvas()
+        head(d2,t,"THAT'S THE DESIGN. THIS IS THE MEASUREMENT.","Gen1 network today · Ookla Research, Dec 2026 · RootMetrics drive tests on T-Mobile, 49 US states",b[3][0]-0.4,1e9)
+        # 15-second cycle: share of dropped links by second of the cycle
+        x0,y0,cw,ch=110,770,1000,470; panel(d2,90,170,1150,900,ma)
+        d2.text((120*SS,196*SS),"DROPPED LINKS BY SECOND OF THE 15-SECOND CYCLE",font=mono(15,True),fill=al(TEXT,ma))
+        d2.text((120*SS,224*SS),"share of all drops · Starlink Mobile",font=mono(13),fill=al(DIM,ma))
+        bw=cw/15; PEAK=12
+        d2.line([(x0*SS,y0*SS),((x0+cw)*SS,y0*SS)],fill=al(LINE,ma),width=2*SS)
+        for i in range(15):
+            v=78.0 if i==PEAK else 22.0/14; g=ease(clamp((t-(b[3][0]+0.4+i*0.08))/0.9)); hh=ch*v/85*g
+            c=RED if i==PEAK else DIM; xx=x0+i*bw
+            d2.rounded_rectangle([(xx+6)*SS,(y0-max(hh,2))*SS,(xx+bw-6)*SS,y0*SS],3*SS,fill=al(c,ma*(0.85 if i==PEAK else 0.55)))
+            d2.text(((xx+bw/2)*SS,(y0+22)*SS),str(i),font=mono(12),fill=al(DIM,ma),anchor="mm")
+        d2.text(((x0+cw/2)*SS,(y0+52)*SS),"seconds past the minute, modulo 15  ·  bars other than the peak drawn at their average (22% across 14 seconds)",font=mono(12),fill=al(DIM,ma),anchor="mm")
+        pa=ma*fade(t,b[3][0]+5.0,1e9,0.6); px=x0+PEAK*bw
+        d2.text(((px-24)*SS,(y0-ch*78/85-10)*SS),"78%",font=fnt(64,True),fill=al(RED,pa),anchor="rs")
+        d2.text(((px-24)*SS,(y0-ch*78/85+26)*SS),"of drops, in one second",font=mono(16),fill=al(TEXT,pa),anchor="rs")
+        d2.text(((px-24)*SS,(y0-ch*78/85+54)*SS),"terrestrial 4G, same phones: 7%",font=mono(14),fill=al(DIM,pa),anchor="rs")
+        # right column: cards
+        for i,(lab,val,sub_,c,t0) in enumerate([("NEW BEAM","every ~16 s","new satellite every ~44 s",AMBER,b[3][0]+1.5),
+                                               ("HANDOVERS COMPLETED","~50%","inside the 100 ms window",RED,b[4][0]+0.2),
+                                               ("DROPS RECONNECTED WITHIN 2 s","~67–70%","median 0.9 s to a new connection",GREEN,b[4][0]+2.6)]):
+            aa=ma*fade(t,t0,1e9,0.5); y=170+i*250
+            if aa<=0.01: continue
+            panel(d2,1190,y,1830,y+230,aa); d2.rounded_rectangle([1190*SS,y*SS,1196*SS,(y+230)*SS],3*SS,fill=al(c,aa))
+            d2.text((1224*SS,(y+26)*SS),lab,font=mono(15),fill=al(DIM,aa)); d2.text((1224*SS,(y+62)*SS),val,font=fnt(58,True),fill=al(c,aa)); d2.text((1224*SS,(y+170)*SS),sub_,font=mono(15),fill=al(TEXT,aa*0.9))
+        if t>b[4][0]+5.0: d2.text((90*SS,980*SS),"stitched from moving parts — and today, the stitches show",font=fnt(28),fill=al(TEXT,ma*fade(t,b[4][0]+5.2,1e9,0.5)))
+        im=Image.blend(im,im2,ma)
     return out(im)
 if __name__=="__main__": render_range(frame,"s4",float(sys.argv[1]),float(sys.argv[2]))

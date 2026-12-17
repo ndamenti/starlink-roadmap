@@ -5,9 +5,9 @@ Also prints the VIDEO_CHAPTERS array for index.html.
 """
 import sys, json, subprocess, os
 import soundfile as sf, numpy as np
-D="/home/claude/v2"; ORDER=["s1","s2","s3","s4","s5","s6","s7","s8","s9"]
+D="/home/claude/v2"; ORDER=["s1","s2","s3","s4","s5","s10","s6","s7","s8","s9"]
 TITLES={"s1":"The pitch","s2":"Spectrum & the density dilemma","s3":"The physics wall","s4":"Coverage & the strip machine",
-        "s5":"Fleet growth & frequency reuse","s6":"The low band — what 800 MHz buys","s7":"The ground layer — the capstone",
+        "s5":"Fleet growth & frequency reuse","s10":"Today's network, measured","s6":"The low band — what 800 MHz buys","s7":"The ground layer — the capstone",
         "s8":"What could break it","s9":"The verdict"}
 scenes=sys.argv[1:] or ORDER; outname=D+("/starlink-mobile-explainer.mp4" if not sys.argv[1:] else "/pilot-"+"-".join(scenes)+".mp4")
 GAP=1.0; sr=24000

@@ -1,4 +1,7 @@
-"""Starlink Mobile explainer — v2 narration (Oct 2026, site build v144).
+"""Starlink Mobile explainer — v3 narration (Dec 2026 re-cut, site build v155).
+
+Re-cut for Ookla Research's December 2026 technical report: s4 and s5 corrected,
+s10 ("Today's network, measured") added after s5, s8 updated for the FCC record.
 
 Renders every scene's beats with Kokoro (af_heart), writes vo_<scene>.wav and
 marks.json (beat start/end seconds). The visuals are cut to these marks:
@@ -37,15 +40,23 @@ SC = {
 "s4": [
  "A satellite sees a thousand kilometers of ground. But it doesn't light all of it at once. It paints it... in about seven hundred beams, each about nine kilometers wide.",
  "And it's moving. Twenty-seven thousand kilometers an hour. Which means your tower is overhead for about four minutes.",
- "Cells stay fixed to the ground while the satellites sweep across them, handing your phone off every minute or two.",
- "Continuous coverage... stitched from moving parts."],
+ "Cells stay fixed to the ground while the satellites sweep across them, handing your phone from one to the next.",
+ "That's the design. Measured on today's network, it's rougher. The beams reshuffle on a fifteen-second clock... and seventy-eight percent of dropped links fall in one single second of that cycle.",
+ "About half of handovers complete. Most drops reconnect within two seconds. Coverage is stitched from moving parts... and today, the stitches show."],
 "s5": [
  "Now watch what happens as the fleet grows.",
- "With only a few hundred satellites, the one serving you sits low on the horizon. Its beam arrives at a slant... smeared into a long ellipse that spills onto its neighbors.",
+ "With today's fleet, about six hundred satellites, the one serving you sits around thirty-eight degrees up. That's measured. Its beam arrives at a slant... smeared into an ellipse that spills onto its neighbors.",
  "So the network has to ration. Neighboring cells take turns on different slices of the band — and your cell gets about a third of the spectrum. Ten megabits, not fifty.",
  "Add satellites, and the one serving you climbs higher in the sky. The beam lands square, compact, and isolated. Now every cell can use the whole band at once. That's full frequency reuse.",
  "The typical cell crosses that line around six thousand satellites. Every cell — even the worst-placed one — gets there around fifteen thousand.",
  "So the advertised fifty megabits isn't wrong. It's just what the network delivers after it's finished being built. Fleet growth doesn't only add capacity... it deletes the bad geometry."],
+"s10": [
+ "That's the model. Now the measurement. In December, Ookla published drive tests from forty-nine states, and phone readings from twenty-two markets — the first independent look at the network flying today.",
+ "Texts work. Eighty-six percent delivered, in a median of sixteen seconds. Light data worked about six times in ten.",
+ "It's slow to answer. A round trip takes two hundred ten milliseconds. The same phones on T-Mobile's towers: seventy-nine.",
+ "And it's filling up. The share of American readings at the best signal quality fell from seventy-eight percent to fifty-three in under two years... and it's worse by day than by night. That's a shared beam, with traffic arriving.",
+ "Latitude matters too. At forty degrees, three or four satellites sit high enough to use. At the equator, one or two. Beyond sixty degrees... none.",
+ "So today's service is real, and it is narrow. Texts and light data, outdoors. Everything else in this film is about the network meant to replace it."],
 "s6": [
  "So why pay billions for fourteen megahertz? Because the phone in your pocket already speaks it.",
  "It's Band twenty-six — in every current iPhone, and most Androids. The new two-gigahertz spectrum needs chips that don't ship until twenty twenty-seven. The eight-hundred band works in the phone you own today, in both directions, on spectrum SpaceX would own instead of lease.",
@@ -63,7 +74,7 @@ SC = {
  "And remember... not a single cell tower? In October, SpaceX was reported in talks for eighty thousand tower sites. Half the towers in the country. Nothing signed. But that's what an eight-hundred-megahertz floor looks like when you build it."],
 "s8": [
  "Seven things decide whether this works.",
- "The Grain transfer needs FCC consent — and a rule change, because satellites aren't allowed in that band yet. The vote is October twenty-ninth. The filing is due December fourth.",
+ "The Grain transfer needs FCC consent — and a rule change, because satellites aren't allowed in that band yet. In October, the FCC proposed that change, and SpaceX filed its satellite application. Neither is decided. And the transfer now faces a petition to deny.",
  "The EchoStar deal has to consummate by November twenty twenty-seven, against a two point four billion dollar escrow. Buildout milestones, or the license terminates. Every foreign market, its own license. The FCC still has to release the full forty-five megahertz from orbit. And the C-band auction decides whether the city network ever gets exclusive capacity.",
  "At eight hundred megahertz there's a new neighbor, too. Public safety radio, one megahertz below. There, the fight isn't spectrum. It's interference.",
  "But the one nobody can buy their way past... is that the phone in your pocket can't hear the two-gigahertz spectrum yet. First handsets, twenty twenty-seven. Volume, around twenty twenty-nine. Only the low band is already in your hand."],
@@ -92,4 +103,4 @@ if __name__ == "__main__":
         print(f"{name}: {MARKS[name]['dur']:>6.2f}s  beats={len(beats)}")
     json.dump(MARKS, open(f"{ROOT}/marks.json", "w"), indent=1)
     tot = sum(m["dur"] for m in MARKS.values())
-    print("TOTAL SPOKEN:", round(tot, 1), "s  + 8 gaps =", round(tot + 8, 1), "s")
+    print("TOTAL SPOKEN:", round(tot, 1), "s  + 9 gaps =", round(tot + 9, 1), "s")
