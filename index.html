@@ -14,7 +14,7 @@
 const { useState, useEffect } = React;
 /* ============================================================
    STARLINK MOBILE: FROM TEXTS IN A FIELD TO A FOURTH CARRIER
-   Interactive roadmap console — data current to Aug 2026.
+   Interactive roadmap console — data current to Dec 2026.
    Space layer = amber. Ground layer = blue. Constraints = red.
    v3: adds the Configuration Lab — per-block satellite/terrestrial/
    split assignment with computed throughput, shared between the
@@ -59,6 +59,7 @@ const BEAM_MAX_KM = 19.9;
 const BEAM_AREA = Math.PI * (BEAM_KM / 2) * (BEAM_KM / 2); // ~62 km² nadir cell
 const BEAM_AREA_800 = Math.PI * (BEAM_KM_800 / 2) * (BEAM_KM_800 / 2); // ~332 km² nadir cell at 865.5 MHz
 const CHANGELOG = [
+  { v: "v154", d: "Ookla Research's December 2026 technical report (112 pages; crowdsourced Android scans in 22 markets + RootMetrics US drive tests) folded in. New tab — Gen1 · Measured — holds only published measurements: the two-shell sky by latitude, the 15-second reassignment cycle behind 78% of dropped links, handover and access success by elevation, spectral efficiency by signal-to-noise, latency and routing, the first signs of beam loading, the FCC 5 dB yardstick, all 22 markets (with the UK cross-border case), and AST and Skylo. Corrections elsewhere: ‘handoff every ~3 minutes, invisible’ removed (measured: new satellite ~44 s, new beam ~16 s, half of handovers completing); ‘served by the highest satellite’ qualified (true 60% of the time); Gen1 beams restated from ~38 km to the measured 40–60 km near overhead (65–100 km at ~30°); fleet restated as ~635 satellites in two shells with the 43° shell at ~352 km; the low-elevation explanation rewritten around access rather than blockage; ‘blind repetition’ replaced by the measured single transmission per block. At today's fleet size every continuity readout now quotes Ookla's orbit-derived figures by latitude instead of the single-shell model, which is kept for future fleets only. Verdict watch list grows to eleven (the 15-second drop; the day/night quality gap). Both films are flagged for re-cut. Not changed: the 2027 beam bracket, the spectrum position, the ground-layer sizing — the report measures Gen1 and does not test them." },
   { v: "v153", d: "Two robustness tools, after Nick asked whether the undisclosed 2027 beam size undermines the site. (1) Serviceability gains a 2027 beam-size selector \u2014 4.4 km floor \u00b7 8.9 km center \u00b7 19.9 km upper \u2014 and the chain now states the beams actually used (the old text always said ~700, even when fewer wide beams fit a patch). (2) The Verdict gains \u2018What would change the verdict?\u2019: ten assumptions (efficiency, beam size, beam count, fleet, lowest usable angle, CBRS, the 800 MHz layer, speed per user, busy-hour activity, elevation treatment), each moved to its bear-side and bull-side end with everything else canonical, plus all-at-once stress rows, showing orbit-alone and hybrid reach and coverage continuity. To make that table honest, the Serviceability equations were lifted into one function (svcModel) that both the tab and the table call \u2014 the canonical outputs are unchanged (9.0 M orbit-alone, 101 M hybrid)." },
   { v: "v152", d: "Today\u2019s D2C fleet altitude corrected site-wide: the first-generation direct-to-cell satellites fly in shells at ~360 km (53\u00b0) and ~358.5 km (43\u00b0) per SpaceX\u2019s own space-safety altitude table, lowered from ~525\u2013535 km under the FCC\u2019s Nov 2024 grant \u2014 not the ~530 km the Gen1 beam arithmetic still assumed. Beam size scales with distance, so the filed Schedule S beam classes now read ~43 / 31 / 22 / 16 km at nadir (\u00bc / \u00bd / 1 / 2 panels) instead of 64 / 45 / 32 / 23, and the whole-array ideal ~11 km instead of ~16. Ookla\u2019s measured ~38 km effective beam doesn\u2019t move \u2014 it is a measurement \u2014 but from ~360 km it sits between the \u00bd- and \u00bc-panel classes, so in-service Gen1 beams stay ~30\u201345 km and are evidently formed on smaller sub-panels than the old reading implied. Updated: the beam-ladder note, the beam-size lab presets, the Beam receipts (altitude, Schedule S, Ookla, arithmetic rows), the Technology generation card and per-satellite budget card (footprint ~1,320 km across, ~4% lit), the \u201860-second\u2019 beam explainer, and the cell-isolation note. The 2027 bracket (4.4 / 8.9 / 19.9 km at 330 km) is computed from aperture alone, so no capacity, serviceability or verdict number changes." },
   { v: "v151", d: "Coverage continuity, simulated instead of assumed. Panel 1\u2019s satellite count was a 3.3\u00d7 rule of thumb calibrated to \u2018650 satellites \u2248 continuous 25\u00b0 from 530 km\u2019 \u2014 but today\u2019s D2C satellites fly at ~360 km, and at the 2027 altitude (330 km) that same rule says ~1,436, while every fleet slider started at 650 and read as continuous. Replaced with a Walker-delta orbit simulation (53\u00b0, circular orbits, Earth rotation, CONUS 25\u201349\u00b0N on a 0.5\u00b0\u00d71.5\u00b0 grid, 20 s steps over 24 h): a perfectly phased constellation with every satellite working is gap-free at 25\u00b0 from ~720 satellites (~1,650 at 35\u00b0, ~3,350 at 45\u00b0); with 5% of satellites out, gaps only become rare (~15 s a day) at ~1,400 \u2014 which is where the old 3.3\u00d7 factor lands, so it survives as the realistic threshold, re-justified. Panel 1 shows both numbers, a latitude-reach readout (53\u00b0 shells stop near 58.5\u00b0N \u2014 most of Alaska is outside; 43\u00b0 shells stop near 48.5\u00b0N), and an 800 MHz what-if (a 20\u00b0 mask would cut the perfect minimum to ~580). Every fleet slider now carries a continuity bar (red below the perfect minimum, amber to the realistic one, green beyond) with gap minutes per day and the longest gap. Panel 1c gains a 2 GHz / 800 MHz toggle: the patch is identical (fleet only), but 800 MHz cells are ~5.3\u00d7 fewer, so 700 beams light the whole patch from ~1,070 satellites \u2014 temporal continuity, not geometric. The deployment clock now times the two continuity thresholds instead of an illustrative 2,000." },
@@ -127,7 +128,7 @@ const PHASES = [
   {
     id: 0,
     era: "PHASE 0 · TODAY",
-    window: "Aug–Oct 2026",
+    window: "Aug–Dec 2026",
     title: "A texting service with a spectrum war chest",
     tier: "SMS + basic data (≈2G)",
     tierPct: 12,
@@ -136,7 +137,7 @@ const PHASES = [
     sats: "Gen1 D2C on LTE eNodeB payloads",
     orbit: 0.06,
     summary:
-      "Starlink D2C works — texts, alerts, and thin data over T-Mobile's leased 2×5 MHz PCS G-block (1910–1915 / 1990–1995 MHz) under the FCC's SCS framework. Measured per-beam downlink is roughly 3.1 Mbps shared across a footprint tens of km wide: a coverage product, not a capacity product. Meanwhile the pieces of a real carrier were just assembled.",
+      "Starlink D2C works — texts, alerts, and thin data over T-Mobile's leased 2×5 MHz PCS G-block (1910–1915 / 1990–1995 MHz) under the FCC's SCS framework. Measured per-beam downlink is roughly 3.1 Mbps shared across a footprint tens of km wide: a coverage product, not a capacity product. Measured in December 2026 it is also a rough one: beams are reassigned every 15 seconds and nearly a third of open connections drop when they are, a round trip takes 210 ms, and 86% of texts arrive. Meanwhile the pieces of a real carrier were just assembled.",
     events: [
       { d: "May 12, 2026", t: "FCC approves EchoStar deal (DA 26-471): 65 MHz of exclusive nationwide mid-band — AWS-4, H-block, unpaired AWS-3 — for ~$19.6B, with MSS + terrestrial rights.", side: "reg" },
       { d: "Jun 23, 2026", t: "AWS-3 auction: SpaceX buys just 2 licenses (~$8.5M, Cincinnati Band 70 gap-fill). A training round, per TMF's Tim Farrar.", side: "reg" },
@@ -146,11 +147,15 @@ const PHASES = [
       { d: "Oct 6, 2026", t: "FCC grants the next-generation Starlink Mobile system — 15,000 D2C satellites (DA 26-1078, GN 25-340).", side: "reg" },
       { d: "Oct 8, 2026", t: "SpaceX agrees to buy 100% of Grain's 800 MHz (817–824 / 862–869, up to 2×7 MHz, ~$8B reported) — FCC consent pending. Same day: the draft D2D NPRM proposing SCS eligibility for the band circulates for the Oct 29 vote.", side: "reg" },
       { d: "Oct 22, 2026", t: "Bloomberg: SpaceX in talks with tower owners incl. Crown Castle for ≥80,000 US cell sites — about half the national tower base; the physical shape of a terrestrial fourth carrier (reported, no deal signed).", side: "biz" },
+      { d: "Oct 26, 2026", t: "Vivo launches in Brazil — the 17th consumer market. Starlink Mobile is now measured in 22 countries and territories across six continents.", side: "biz" },
+      { d: "Oct 30, 2026", t: "FCC releases the D2D NPRM (FCC 26-71), seeking comment on how to set and measure performance requirements — signal quality, uplink speed, and the use of crowdsourced data.", side: "reg" },
+      { d: "Dec 2026", t: "Ookla Research publishes the first large-scale measurement of the Gen1 network: a 15-second cycle behind 78% of dropped links, handovers completing half the time, 3.5 satellites in view at 40° latitude and 1.5 at the equator, and US signal quality falling as traffic arrives.", side: "space" },
     ],
     gates: [
       "Capacity ceiling: 2×5 MHz leased spectrum caps every beam at single-digit Mbps",
       "No owned spectrum in handsets yet — G-block belongs to T-Mobile; the pending Grain 800 MHz would be the first, and every B26 phone already speaks it",
       "In-building coverage: effectively zero (outdoor, line-of-sight technology)",
+      "Reliability (measured): a break every 15 seconds for links on the wrong satellite, half of handovers failing their 100 ms window, and first access succeeding only 62% of the time at 25–30° elevation",
     ],
   },
   {
@@ -686,7 +691,9 @@ const BENCHMARKS = [
   { t: "n252 silicon shipping in mainstream phones", why: "Until AWS-4's satellite config is in handsets, the best 40 MHz can't reach a consumer device from orbit." },
   { t: "Size of SpaceX's Upper C-band bid (Jul 2027)", why: "A big bid = serious urban terrestrial carrier. A token bid = coverage-layer + machine-connectivity strategy." },
   { t: "EchoStar closing (≤ Nov 30, 2027) & the $2.4B escrow", why: "Early close signals confidence; escrow litigation could snarl the timeline." },
-  { t: "First FCC milestone (~late 2029)", why: "5 dB SINR @ 70% over 90% of each BEA. Missing all first-interim metrics accelerates the license-termination clock." },
+  { t: "First FCC milestone (~late 2029)", why: "5 dB SINR @ 70% over 90% of each BEA. Missing all first-interim metrics accelerates the license-termination clock. Measured baseline (Ookla, Dec 2026): on today's Gen1 network 25% of Galaxy S25 tests reach 5 dB on Android's reading and 40% on the modem's — and the FCC has not yet said which reading counts." },
+  { t: "The 15-second drop — does SpaceX fix it? (measured, Dec 2026)", why: "78% of dropped links on Gen1 fall in one second of a 15-second beam-reassignment cycle, and 30% of open connections drop at the first one they meet. Ookla's fix — hand the phone to the satellite that will be highest 15 seconds on — is scheduling, not hardware. If the 2027 system ships with the same grid and the same break, ‘seamless handover’ is still a claim; if Gen1's drop rate falls first, the software is real." },
+  { t: "The day/night signal-quality gap on Gen1 (measured, Dec 2026)", why: "US strong readings at best quality fell from 78% to 53% in eighteen months — 27 points by day, 9 at night — starting when app data opened. It is the first measured sign of a 5 MHz beam filling up. A gap that keeps widening means demand is outrunning Gen1 before 2027 satellites arrive; a gap that narrows as new satellites launch is the capacity claim arriving." },
   { t: "EchoStar’s ~5,500 CBRS PALs — who buys the doormat", why: "Breadth, not depth: ~18 MHz/county nationwide, single PALs in some big metros — a thin coverage layer, not metro capacity. A cable buyer converts it into JV pool inventory; a Verizon buy forecloses less than it appears, because metro depth was never in this book." },
 ];
 
@@ -762,7 +769,7 @@ function Trajectory({ phase, setPhase }) {
     <svg viewBox={`0 0 ${W} ${H}`} style={{ width: "100%", display: "block" }} role="img"
       aria-label="Trajectory from today's texting service to a scaled carrier">
       <line x1="0" y1={H - 18} x2={W} y2={H - 18} stroke={C.line} strokeWidth="1" />
-      <text x="42" y={H - 4} fill={C.dim} fontSize="10" fontFamily="var(--mono)" letterSpacing="0.1em">GROUND · AUG 2026</text>
+      <text x="42" y={H - 4} fill={C.dim} fontSize="10" fontFamily="var(--mono)" letterSpacing="0.1em">GROUND · DEC 2026</text>
       <text x={W - 42} y="22" fill={C.dim} fontSize="10" fontFamily="var(--mono)" letterSpacing="0.1em" textAnchor="end">SCALED SERVICE · 2030+</text>
       <path d={pathD} fill="none" stroke={C.line} strokeWidth="1.5" strokeDasharray="1 5" />
       <path d={pathD} fill="none" stroke={C.amber} strokeWidth="2"
@@ -1243,6 +1250,14 @@ function SeamsPanel() {
         is engineered into transmitter roll-off (−13 dBm/MHz standard, −40 at the hardened edges) and, for satellites,
         into a ceiling on interference power actually delivered to the ground (−120 dBW/m²/MHz).
         <br /><br />
+        <strong>What such a ceiling does to coverage has now been measured — in the UK.</strong> Ofcom caps the power
+        reaching the ground from all satellites at −111 dBW/MHz/m² outside the licensed frequencies and, at any
+        neighbour's border or coastline, on them too. SpaceX warned it would have to cut power and keep beams off border
+        cells. Ookla's December 2026 data show the result: O2 phones in Northern Ireland and south-east England report a
+        local Starlink cell at 2–3% of the rate in comparable places far from a neighbour, 29% at 75–100 km and 66% at
+        100–150 km, and the UK signal runs ~4 dB below Australia's on identical phone models. Ookla stops short of
+        attributing it to the rule alone; the pattern is what a ground-level power ceiling is expected to look like.
+        <br /><br />
         <strong>The EchoStar purchase dissolved the hardest seam.</strong> The strictest rules in this neighborhood were
         written for a hostile boundary: DISH's uplink against a stranger's H block. SpaceX now owns both sides of 2000
         MHz, and its one remaining lower neighbor — the G block — is its commercial partner T-Mobile. The masks still
@@ -1636,7 +1651,7 @@ const PATHS = {
     "Phone transmits at 2000–2020 MHz (n252 UL) straight to a D2C satellite — no ground infrastructure within miles",
     "Satellite receives on its ~25 m² (next-gen: 5× larger) phased array, pre-compensating Doppler at 7.5 km/s",
     "Laser ISL hops to a satellite over a gateway; E-band feeder link drops the traffic to the ground station",
-    "Return traffic arrives on 2180–2200 MHz (n252 DL). Handoff every ~3 minutes as satellites pass — invisible to the user",
+    "Return traffic arrives on 2180–2200 MHz (n252 DL). The serving satellite changes about every 45 seconds and the beam about every 15 (measured on Gen1, Dec 2026) — today a drop-and-reconnect about a second long that completes as a true handover only half the time; making it invisible is a 2027-system promise, not yet a measurement",
   ],
   urban: [
     "Phone attaches to a small cell — subscriber rooftop or street pole — on the owned H-block (the licensed anchor carrier the cell can always promise), with CBRS n48 (3550–3700 MHz TDD, SAS-coordinated, ~70/30) aggregated on top for capacity",
@@ -1785,7 +1800,7 @@ const VER_SECTIONS = [
   { id: "ver-yardstick", label: "The competitive yardstick" },
   { id: "ver-selfcarry", label: "The other scoreboard" },
   { id: "ver-sens", label: "What would change the verdict?" },
-  { id: "ver-watch", label: "Eight things to watch" },
+  { id: "ver-watch", label: "Eleven things to watch" },
 ];
 
 
@@ -2197,7 +2212,7 @@ function VerdictTab() {
       <SelfCarryCard />
       <VerdictSensitivity />
       <div className="card" id="ver-watch">
-        <div className="eyebrow">Eight things that decide it — watch these</div>
+        <div className="eyebrow">Eleven things that decide it — watch these</div>
         <div className="benchGrid">
           {BENCHMARKS.map((b, i) => (
             <div key={i} className="bench">
@@ -2378,7 +2393,18 @@ function fmtDur(sec) {
   if (sec >= 90) return Math.round(sec / 60) + " min";
   return Math.max(1, Math.round(sec)) + " s";
 }
+const FLEET_TODAY_MAX = 700; // at or below this the fleet is the real one: quote measurements, not the model
 function ContinuityBar({ fleet, min, max, hKm = 330, mask = 25, here }) {
+  if (fleet <= FLEET_TODAY_MAX) return (
+    <span style={{ display: "block", marginTop: 5, fontFamily: "var(--mono)", fontSize: 10.5, color: C.dim, lineHeight: 1.45 }}>
+      <span style={{ color: C.green }}>●</span> Today's fleet — measured, not modeled (~635 satellites in two shells; Ookla from published orbits, Oct 2026): no satellite ≥25° up
+      for &lt;0.1% of the time at 40° latitude · 1.5% at 47° · 2–5% at 24–36° (the southern US) · 8% at the equator. An average of 3.5 satellites
+      are ≥25° up at 40°.{" · "}
+      <button className="nextlink" style={{ display: "inline", margin: 0, padding: 0, fontSize: 10.5 }}
+        onClick={(e) => { e.preventDefault(); window.__navTo("measured", "meas-sky"); }}>the measured sky →</button>
+      <span style={{ marginLeft: 6, color: C.green }}>measured</span>
+    </span>
+  );
   const st = contState(fleet, hKm, mask);
   const pct = (v) => Math.max(0, Math.min(100, ((v - min) / (max - min)) * 100));
   const a = pct(st.idealN), b = pct(st.realN);
@@ -2399,7 +2425,7 @@ function ContinuityBar({ fleet, min, max, hKm = 330, mask = 25, here }) {
         {st.tier !== "green" && <>{" · "}realistic gap-free ~{r10(st.realN)}</>}
         {!here && <>{" · "}<button className="nextlink" style={{ display: "inline", margin: 0, padding: 0, fontSize: 10.5 }}
           onClick={(e) => { e.preventDefault(); window.__navTo("coverage", "cov-1-reach"); }}>how it's computed →</button></>}
-        <span style={{ marginLeft: 6, color: C.purple || "#C79BFF" }}>derived</span>
+        <span style={{ marginLeft: 6, color: C.purple || "#C79BFF" }}>derived · single 53° shell model, future fleets only</span>
       </span>
     </span>
   );
@@ -2418,7 +2444,17 @@ function mulberry(seed) {
 
 /* Central source registry: card-level citation chips draw from here.
    k: primary = FCC/company documents; claim = company statements; derived = computed in this site. */
+const OOKLA26 = [
+  { t: "Kehoe, L. (Dec 2026). Measuring Starlink Mobile Coverage, Connection Reliability and Recovery from Crowdsourced and Controlled Data. Ookla Research, Technical Report", u: "https://www.ookla.com/research", k: "primary" },
+  { t: "Garcia-Cabeza et al. (2026) — Direct-to-Cell: A First Look… IEEE Communications Magazine 64(6) (the −121 vs −97 dBm comparison)", u: "https://doi.org/10.1109/MCOM.001.2500350", k: "primary" },
+  { t: "Baude et al. (2026) — Satellite Beam Reconfigurations: Insights from Starlink Direct-to-Cell Measurements, arXiv:2612.00709", u: "https://arxiv.org/abs/2612.00709", k: "primary" },
+  { t: "Chen et al. (2026) — Effect of Doppler on Direct-to-Cell, arXiv:2611.11065", u: "https://arxiv.org/abs/2611.11065", k: "primary" },
+  { t: "Liu et al. (2026) — A Variegated Look at Direct-to-Cell Satellites in the Wild, Proc. ACM POMACS 10(1)", u: "https://doi.org/10.1145/3788086", k: "primary" },
+  { t: "Ofcom (Dec 9, 2025) — Enabling satellite Direct to Device services in Mobile spectrum bands, final statement", u: "https://www.ofcom.org.uk/", k: "primary" },
+  { t: "FCC 26-71 (Oct 30, 2026) — D2D / Supplemental Coverage from Space NPRM (performance-requirement measurement)", u: "https://www.fcc.gov/", k: "primary" },
+];
 const SRC = {
+  ookla26: OOKLA26,
   grain800: [
     { t: "Grain press release — definitive agreement to sell 800 MHz portfolio to SpaceX (Oct 8, 2026)", u: "https://www.prnewswire.com/news-releases/grain-management-announces-definitive-agreement-to-sell-nationwide-800-mhz-spectrum-portfolio-to-spacex-302902974.html", k: "primary" },
     { t: "SpaceX/Grain FCC narrative — transfer of control, SCS modification filing (Oct 8, 2026)", u: "https://sxcontent9668.azureedge.us/cms-assets/assets/FCC_Narrative_10_8_26_f63e78e026.pdf", k: "primary" },
@@ -2486,7 +2522,8 @@ const SRC = {
     { t: "FCC Schedule S (SAT-MOD-20230207-00021) — 29/32/35/38 dBi beam-class ladder, UL+DL, 0° & 35° scan patterns", u: "https://fcc.report/IBFS/SAT-MOD-20230207-00021", k: "primary" },
     { t: "SpaceX space safety — constellation altitudes: V1 DTC shells at 360 km (53°) and 358.5 km (43°), mean semi-major axis", u: "https://space-safety.starlink.com/docs/space-safety-articles/constellation_altitudes/", k: "primary" },
     { t: "SpaceNews (Nov 2024) — FCC lets Gen2 satellites operate at 340–360 km, down from 525–535 km", u: "https://spacenews.com/?p=509427", k: "claim" },
-    { t: "Ookla via ISPreview (Aug 2026) — measured DTC beams: ~19 km effective radius near-nadir, ~44 km at ~30° elevation", u: "https://www.ispreview.co.uk/index.php/2026/08/ookla-maps-size-of-starlinks-direct-to-cell-4g-mobile-satellite-beams.html", k: "primary" },
+    { t: "Ookla Research (Kehoe, Dec 2026) — technical report: beams 1,150–3,000 km² near overhead (40–60 km across), 3,300–8,000 km² at ~30°", u: "https://www.ookla.com/research", k: "primary" },
+    { t: "Ookla via ISPreview (Aug 2026) — earlier preview: ~19 km effective radius near-nadir", u: "https://www.ispreview.co.uk/index.php/2026/08/ookla-maps-size-of-starlinks-direct-to-cell-4g-mobile-satellite-beams.html", k: "claim" },
   ],
   nextgen: [
     { t: "Light Reading — MWC 2026", u: "https://www.lightreading.com/satellite/at-mwc-spacex-execs-tout-starlink-v2-and-a-key-carrier-partner-for-it", k: "claim" },
@@ -2526,7 +2563,8 @@ const SRC = {
   ],
   speeds: [
     { t: "Teslarati — Pica (ITU): “peak speeds of 150Mbps per user”", u: "https://www.teslarati.com/spacex-starlink-direct-to-cell-150mbps-target/", k: "claim" },
-    { t: "UPM measurements — mean spectral efficiency ~0.52 bps/Hz; ~3.1 Mbps/beam today", u: "https://arxiv.org/html/2506.00283v8", k: "primary" },
+    { t: "UPM measurements (Garcia-Cabeza et al., IEEE Communications Magazine 64(6), 2026) — mean spectral efficiency ~0.52 bps/Hz; ~3.1 Mbps/beam today", u: "https://doi.org/10.1109/MCOM.001.2500350", k: "primary" },
+    { t: "Ookla Research (Kehoe, Dec 2026) — downlink 0.26–2.02 bps/Hz by signal-to-noise; terrestrial 4G 1.1–2.2× more per hertz", u: "https://www.ookla.com/research", k: "primary" },
     { t: "The Register — “20× throughput / 100-fold capacity” (capacity multipliers, not per-Hz claims)", u: "https://www.theregister.com/2025/09/09/spacex_echostar_spectrum_deal/", k: "claim" },
   ],
   auctions: [
@@ -2751,7 +2789,7 @@ function FootprintPanel() {
         overhead. And satellites near overhead are rare — the sky directly above you is a small target — so demanding a
         high angle everywhere multiplies the number of satellites the constellation needs. The FCC understood this, which
         is why its rules don't say "cover at 45°"; they say "deliver a usable signal ≥70% (later 90%) of the time" —
-        letting statistics over the whole sky do the talking.
+        letting statistics over the whole sky do the talking. <strong>Measured on Gen1 (Dec 2026):</strong> blockage turns out to be the smaller half of the story — terrain sits in the path in ~0.4% of readings and signal moves ≤2.5 dB between 25° and overhead — and access the larger: a first connection attempt succeeds 10% of the time at 15–25°, 62% at 25–30°, 89% at 35–40° and 94% above 40°, probably because 4G's timing range runs out at long slant distances. So 25° is where service becomes possible and ~35° where it becomes dependable.
       </Info>
       <Info label="how the satellite-count estimate is computed — and why 'continuous' needs two numbers">
         Each satellite covers a circular cap of Earth's surface (the amber circle). Dividing Earth's surface by that cap
@@ -2775,7 +2813,7 @@ function FootprintPanel() {
         <strong>What changed in v151.</strong> The old rule was calibrated to "650 satellites ≈ continuous 25° from 530
         km". Today's D2C satellites actually fly near 360 km, where footprints are much smaller — the same rule gives
         ~1,235 there — so the claim that today's fleet is continuous didn't hold, and the fleet sliders that start at
-        650 now say so. <strong>What the model still ignores:</strong> multiple shells at different inclinations (the
+        650 now say so. <strong>Measured, Dec 2026 (v154).</strong> Today's fleet is two shells — 309 satellites reaching 53° and 327 reaching 43° — so the single-shell model above is no longer used for it: every fleet readout at today's size now quotes Ookla's orbit-derived figures instead (no satellite ≥25° up for &lt;0.1% of the time at 40° latitude, 1.5% at 47°, 2–5% at 24–36°, 8% at the equator). The model is kept only for fleets that do not exist yet. <strong>What the model still ignores:</strong> multiple shells at different inclinations (the
         grant's nine shells at 326–335 km haven't published theirs), spare satellites, and the link itself — a
         satellite above the mask still has to close the link at that angle.
       </Info>
@@ -3032,19 +3070,19 @@ function BeamReceipts() {
   const ROWS = [
     { k: "INPUT · aperture", tone: "#C79BFF", t: "Gen1 D2C antenna ≈ 25 m² — four panels: 3 downlink + 1 uplink, ~6.25 m² each", d: "Musk’s “five or six meters on a side” (Aug 2022) describes the total; AIAA corroborates 25 m², and the payload teardown gives the split: 3 DL antennas × 8 beams × 2 pol = 48 DL / 16 UL beams. Beams are formed per sub-panel, never by the whole array — the one assumption the old ~16 km figure silently got wrong. The 2027 satellites: “5× larger” per MWC → ~125 m² (~11.2 m side, derived). AST Block 2: 223 m² (company spec).", s: "primary + teardown" },
     { k: "INPUT · frequency", tone: "#C79BFF", t: "Phone-band: 1.9–2.2 GHz → wavelength 14–16 cm", d: "PCS G-block (1990–1995 DL) today; n252 (2180–2200 DL) for the owned network. Wavelength = c/f — arithmetic, not opinion.", s: "primary (FCC band plan)" },
-    { k: "INPUT · altitude", tone: "#C79BFF", t: "~360 km today · 326–335 km dedicated constellation", d: "Today's D2C satellites sit in two shells — 360 km at 53° and 358.5 km at 43° (mean semi-major axis, SpaceX's space-safety altitude table) — lowered from ~525–535 km after the FCC's Nov 2024 grant allowed Gen2 operations at 340–360 km. The broadband fleet flies higher (being lowered from ~550 km toward ~450–490 km by end-2026, per the same table); don't mix the two. FCC DA 25-1018 for the dedicated D2C shell. Beam is a cone: spot diameter scales linearly with distance.", s: "primary (SpaceX, FCC)" },
+    { k: "INPUT · altitude", tone: "#C79BFF", t: "~360 km today · 326–335 km dedicated constellation", d: "Today's D2C satellites sit in two shells — 360 km at 53° and, at 43°, 358.5 km in SpaceX's space-safety table but measured from Space-Track orbits at 356 km and lowered to ~352 km between October and December 2026 (Ookla) — lowered from ~525–535 km after the FCC's Nov 2024 grant allowed Gen2 operations at 340–360 km. The broadband fleet flies higher (being lowered from ~550 km toward ~450–490 km by end-2026, per the same table); don't mix the two. FCC DA 25-1018 for the dedicated D2C shell. Beam is a cone: spot diameter scales linearly with distance.", s: "primary (SpaceX, FCC)" },
     { k: "PHYSICS", tone: "#6BDB8F", t: "Diffraction: beamwidth ≈ wavelength ÷ antenna size", d: "The non-negotiable exchange rate for any aperture — laser pointers to radio telescopes. Taper conventions move the constant between ~0.9 and ~1.2; nothing moves it 10×.", s: "textbook" },
     { k: "FILED · Schedule S", tone: "#6BDB8F", t: "SpaceX’s own gain ladder — 29/32/35/38 dBi = ¼/½/1/2 panels at a consistent ~92% efficiency", d: "SAT-MOD-20230207-00021 files four beam classes per polarization, UL and DL, with patterns at 0° and 35° scan. Gain → aperture (G = 4πA/λ²) reproduces the whole ladder from panel subdivision alone: nadir beam classes ~43 / 31 / 22 / 16 km from today's ~360 km (they read ~64 / 45 / 32 / 23 km from the ~530 km the filing was made at). The array is excellent (~92% efficient); it simply never points 25 m² at one beam.", s: "primary (FCC)" },
-    { k: "MEASURED · Ookla 2026", tone: "#6BDB8F", t: "Crowdsourced beam mapping — ~38 km effective ⌀ near-nadir, wider at low elevation", d: "Phones decoding the same satellite ID + beam index, matched against orbital data: ~19 km effective radius near-overhead, ~44 km radius at ~30° elevation. A measurement doesn't depend on our altitude assumption — the reading does: from today's ~360 km it sits between the 32 and 29 dBi classes (~31 and ~43 km), so in-service beams are being formed on ½- to ¼-panel apertures; from the ~530 km of the 2023 filing it would have sat between the 35 and 32 dBi classes. Either way the in-service beam is ~30–45 km across, and Musk’s “~15 mile” description agrees.", s: "primary (measurement)" },
-    { k: "ARITHMETIC", tone: C.amber, t: "Gen1: ideal ~11 km vs real ~30–45 km — so the 2027 bracket is 4.4 / 8.9 / 19.9 km", d: "Ideal λ/D on the whole Gen1 array (0.157 ÷ 5 × 360 km → ~11 km) is a floor no panelized array reaches — filed + measured beams run ~30–45 km in service, ~3–4× wider than the whole array could make them. Same logic for 2027: full-aperture floor 0.15 ÷ 11.2 → 4.4 km; Gen1 panelization scaled 5× (~31 m²/beam) → ~8.9 km, the site-wide canonical center; unchanged 6.25 m² panels → ~19.9 km. Off-nadir smear (1/sin ε + slant) stretches every class further. The per-beam aperture is SpaceX’s undisclosed design choice; the bracket is multiplication.", s: "derived" },
+    { k: "MEASURED · Ookla, Dec 2026", tone: "#6BDB8F", t: "Crowdsourced beam mapping — 40–60 km across near overhead, 65–100 km at ~30° elevation", d: "Pairs of phones on one satellite, seconds apart: under 1 km apart they share a beam ~80% of the time, ~50% at 10–20 km, ~10% at 40–60 km, under 1% beyond 80 km. That puts a beam at 1,150–3,000 km² near overhead (equivalent radius 19–31 km) and 3,300–8,000 km² at ~30°. The August preview quoted only the lower end (~38 km across); the full report's range is wider. Read against Schedule S from ~360 km, the lower end sits between the 32 and 29 dBi classes (~31 and ~43 km) and the upper end is wider than even the ¼-panel class — so either in-service beams use the smallest filed aperture or less, or a share-a-beam footprint is simply wider than a −3 dB contour (a phone can hold a beam well past its half-power edge). The measurement cannot tell these apart. Timing data agree independently: at 70–80° elevation the middle 90% of phones lie within ~19 km of a beam's reference point.", s: "primary (measurement)" },
+    { k: "ARITHMETIC", tone: C.amber, t: "Gen1: ideal ~11 km vs real ~40–60 km — so the 2027 bracket is 4.4 / 8.9 / 19.9 km", d: "Ideal λ/D on the whole Gen1 array (0.157 ÷ 5 × 360 km → ~11 km) is a floor no panelized array reaches — filed beams run ~31–43 km and measured ones 40–60 km in service, ~4–5× wider than the whole array could make them. Same logic for 2027: full-aperture floor 0.15 ÷ 11.2 → 4.4 km; Gen1 panelization scaled 5× (~31 m²/beam) → ~8.9 km, the site-wide canonical center; unchanged 6.25 m² panels → ~19.9 km. Off-nadir smear (1/sin ε + slant) stretches every class further. The per-beam aperture is SpaceX’s undisclosed design choice; the bracket is multiplication.", s: "derived" },
     { k: "CROSS-CHECK 1", tone: C.blue, t: "An independent system lands on the same order", d: "AST's 223 m² panel — 3× SpaceX's next-gen linear size — still paints ~12 km spots on 850 MHz and ~5 km at 2 GHz. Different company, same equation, same kilometers. If sub-km beams were buildable, the biggest antenna in orbit would have them.", s: "corroboration" },
-    { k: "CROSS-CHECK 2", tone: C.blue, t: "SpaceX’s own capacity claims only add up with km-scale beams", d: "“100× data density” decomposes as more beams × smaller beams × better efficiency. Going ~35 km (measured Gen1) → ~9 km is ~15× by area; ×4 efficiency and more simultaneous beams covers the rest. Sub-km beams would imply ~1,000×+ density — a claim SpaceX conspicuously does not make.", s: "consistency" },
+    { k: "CROSS-CHECK 2", tone: C.blue, t: "SpaceX’s own capacity claims only add up with km-scale beams", d: "“100× data density” decomposes as more beams × smaller beams × better efficiency. Going ~50 km (measured Gen1, mid-range) → ~9 km is ~30× by area; ×4 efficiency and more simultaneous beams covers the rest. Sub-km beams would imply ~1,000×+ density — a claim SpaceX conspicuously does not make.", s: "consistency" },
   ];
   const WRONG = [
     { c: "“The beams are like cell towers — a kilometer or less.”", r: "Run the lab: 1-km cells at 2 GHz from 330 km demand a ~50 m antenna (~2,500 m²) — 20× the area of anything flying or announced, by any company. The diffraction limit is not negotiable; nobody has claimed sub-km, because nobody can build it." },
     { c: "“The beams are hundreds of kilometers wide.”", r: "That confuses the beam with the footprint. The visibility footprint (everything the satellite can see) is hundreds of km across; the individual spot beam — the unit of frequency reuse — is the ~5–50 km patch the phased array is pointing at this millisecond. Panel 1 shows both, to scale." },
     { c: "“More satellites will shrink the beams.”", r: "Beam size is frozen into each satellite's hardware (aperture × wavelength ÷ altitude). Fleet growth stacks footprints and steepens look angles — it never shrinks a single beam. Only new hardware generations do (Panel 1's ladder explainer)." },
-    { c: "“A beam and a cell are the same thing.”", r: "Cells are Earth-fixed scheduling zones; beams are the RF spotlights that visit them. A beam can dwell across several cells per second (Panel 2). Quoting cell-grid size as beam size — or vice versa — mixes the map with the flashlight." },
+    { c: "“A beam and a cell are the same thing.”", r: "Cells are Earth-fixed scheduling zones; beams are the RF spotlights that visit them. A beam can dwell across several cells per second (Panel 2). Quoting cell-grid size as beam size — or vice versa — mixes the map with the flashlight. (Terminology caution, measured Dec 2026: on today's Gen1 network each beam is itself a 4G radio cell with its own identity; the Earth-fixed unit is a ~90 km ground cell — a tracking-area code — that several 40–60 km beams serve at once. Two phones in one ground cell share a satellite 79% of the time but a beam only 21%.)" },
   ];
   return (
     <div>
@@ -3147,7 +3185,7 @@ function BeamMap() {
         just <em>between visits</em>. <strong>Coverage assignment</strong> shows the other truth: every covered cell's
         <em> border</em> is colored by the satellite responsible for it at this instant — continuous and gapless even
         while illumination hops, with handoffs visible as a border-color wave sweeping the static grid. Watch the marked
-        📱 cell in either view: served without interruption, no phone-side handoff.
+        📱 cell in either view: served without interruption, no phone-side handoff. That is the design intent. Measured on today's Gen1 fleet it is not yet so: beams are reassigned on a 15-second grid, and 30% of open connections drop at the first reassignment they meet (Measured tab → 3 · The 15-second grid).
       </p>
       <div className="tglRow" style={{ marginBottom: 8, alignItems: "center" }}>
         <button className="genBtn on" onClick={() => setPlaying(!playing)}>{playing ? "⏸ pause" : "▶ play"}</button>
@@ -3237,7 +3275,7 @@ function BeamMap() {
         every satellite's position seconds and minutes into the future — orders the next satellite to take over the same
         cell: same identity, same frequency, seamlessly. Your phone, which only knows "I'm connected to cell #162," never
         notices anything happened. All the motion, all the handoffs, all the complexity is hidden on the space side of the
-        link. It's a relay race where the baton is a cell tower and the runners are invisible.
+        link. It's a relay race where the baton is a cell tower and the runners are invisible. <strong>Measured, Dec 2026:</strong> on Gen1 the Earth-fixed unit is a ~90 km ground cell (a tracking-area code that successive beams share), each beam is its own 4G cell with its own identity, and the phone does notice — half of handovers fail inside their 100 ms window and the phone reconnects about a second later.
       </Info>
       <Info label="if my cell is dark right now, how does a call reach me?">
         Phones don't listen continuously — that would drain the battery in hours. An idle phone sleeps and wakes only at
@@ -3434,7 +3472,8 @@ function AdaptiveReusePanel() {
 }
 
 function SawtoothPanel() {
-  const [fleet, setFleet] = useState(650);
+  // v154: starts at 1,000 — today's ~635-satellite, two-shell fleet is measured (Measured tab), not drawn by this single-shell schematic
+  const [fleet, setFleet] = useState(2000);
   const [pool, setPool] = useState(20);
   const mask = 30, alt = 330;
   // coverage multiplicity: satellites simultaneously visible above mask, calibrated via cap geometry
@@ -3489,13 +3528,17 @@ function SawtoothPanel() {
         max over many visible satellites never drops far: the sawtooth flattens into a ripple. Drag the fleet slider and
         watch <strong>variance</strong>, not just the average — variance is what a phone call actually experiences.
       </p>
+      <MeasuredNote to="meas-cycle">This panel is a schematic of the 2027-and-later system. On today's fleet the picture is measured and
+        rougher: the highest satellite is the serving one 60% of the time (median serving elevation 38°), satellites change on a fixed
+        15-second grid rather than at the moment of overtaking, and a link whose satellite is about to be overtaken drops 50–74% of the
+        time. The traces below are not a description of Gen1, and the fleet slider now starts at 1,000 for that reason.</MeasuredNote>
       <div className="tglRow" style={{ marginBottom: 8, alignItems: "center" }}>
         <button className={"genBtn" + (pool === 20 ? " on" : "")} onClick={() => setPool(20)}>20 MHz DL · n252 today</button>
         <button className={"genBtn" + (pool === 25 ? " on" : "")} onClick={() => setPool(25)}>25 MHz · + H-block (future)</button>
         <label className="sliderL" style={{ flex: 1, minWidth: 220, fontSize: 12 }}>
           Fleet size: <strong>{fleet.toLocaleString()}</strong> satellites (~{kVis.toFixed(1)} typically in view above {mask}°)
-          <input type="range" min="650" max="15000" step="50" value={fleet} onChange={(e) => setFleet(+e.target.value)} />
-          <ContinuityBar fleet={fleet} min={650} max={15000} mask={mask} hKm={alt} />
+          <input type="range" min="1000" max="15000" step="50" value={fleet} onChange={(e) => setFleet(+e.target.value)} />
+          <ContinuityBar fleet={fleet} min={1000} max={15000} mask={mask} hKm={alt} />
         </label>
       </div>
       <svg viewBox="0 0 900 320" style={{ width: "100%", display: "block" }} role="img" aria-label="Serving satellite elevation and per-cell throughput over time for the selected fleet size">
@@ -3522,13 +3565,13 @@ function SawtoothPanel() {
         <div className="stat"><div className="statL">Mean per-cell DL</div><div className="statV">~{mean.toFixed(0)} Mbps</div></div>
         <div className="stat"><div className="statL">p10 – p90 swing</div><div className="statV" style={{ color: C.amber }}>{p10.toFixed(0)} – {p90.toFixed(0)} Mbps {mean > 0 ? `(±${(((p90 - p10) / 2 / mean) * 100).toFixed(0)}%)` : ""}</div></div>
         <div className="stat"><div className="statL">Time in reuse-1 (≥60°)</div><div className="statV" style={{ color: C.green }}>{r1pct.toFixed(0)}%</div></div>
-        <div className="stat"><div className="statL">Coverage gaps (no sat ≥{mask}°) · orbit simulation, 5% of fleet out</div><div className="statV" style={{ color: contState(fleet, alt, mask).unc > 0.05 ? C.red : C.dim }}>{(() => { const u = contState(fleet, alt, mask).unc; return u >= 1 ? u.toFixed(1) : u >= 0.01 ? u.toFixed(2) : "<0.01"; })()}% of time</div>
+        <div className="stat"><div className="statL">{fleet <= FLEET_TODAY_MAX ? "Coverage gaps (no sat ≥25°) · measured from orbits, today's two-shell fleet" : `Coverage gaps (no sat ≥${mask}°) · orbit simulation, 5% of fleet out`}</div><div className="statV" style={{ color: fleet <= FLEET_TODAY_MAX ? C.green : contState(fleet, alt, mask).unc > 0.05 ? C.red : C.dim }}>{fleet <= FLEET_TODAY_MAX ? "<0.1% at 40° lat · 1.5% at 47° · 2–5% at 24–36°" : (() => { const u = contState(fleet, alt, mask).unc; return (u >= 1 ? u.toFixed(1) : u >= 0.01 ? u.toFixed(2) : "<0.01") + "% of time"; })()}</div>
           <div style={{ fontFamily: "var(--mono)", fontSize: 10, color: C.dim, marginTop: 2 }}>the schematic trace above shows {outage.toFixed(0)}% — it draws a few random passes, not a phased constellation; the simulated share is the number to quote</div></div>
       </div>
       <Info label="how to read these two charts">
         The green trace is the elevation (in degrees, left axis) of the <em>best</em> satellite in your sky. Each hump is
         one satellite's pass — rising from the 30° mask, peaking, receding — and the kinks are <strong>handovers</strong>:
-        the instant a rising satellite overtakes the receding one as your best option. The amber trace is that elevation
+        the instant a rising satellite overtakes the receding one as your best option. (Idealized. Measured on Gen1, changes happen on a 15-second grid, half of handovers fail, and the phone reconnects about a second later.) The amber trace is that elevation
         pushed through Panel 3's throughput model, and its jagged shape is the real lesson: it is <em>not</em> a smooth
         copy of the green line, because frequency reuse is a <strong>staircase</strong>. When your best satellite crosses
         60°, your cell snaps from ~⅔ to the full spectrum menu (the flat plateaus hugging the ceiling are reuse-1
@@ -3541,7 +3584,7 @@ function SawtoothPanel() {
       </Info>
       <p className="body" style={{ fontSize: 12, color: C.dim, marginTop: 10 }}>
         Model (derived, schematic): satellites-in-view ≈ fleet × visible-cap fraction at 330 km; passes rise
-        mask → random peak → mask; the phone is served by the highest satellite in view; throughput uses Panel 3's exact
+        mask → random peak → mask; the phone is served by the highest satellite in view (measured on Gen1: true 60% of the time); the sin ε slope is a modeling choice for the 2027 system (on Gen1 measured signal moves ≤2.5 dB with elevation); throughput uses Panel 3's exact
         anchors and reuse thresholds. Real constellations phase their planes to smooth this further — treat the shapes and
         the variance trend as the point, not the exact Mbps. The strategic reading: fleet growth's least-advertised
         product is <em>consistency</em> — the same slider that adds capacity is quietly deleting the troughs.
@@ -4712,6 +4755,7 @@ function StitchPanel() {
           <div className="stat" style={{ marginTop: 8 }}><div className="statL">Serving elevation — typical vs guaranteed</div>
             <div className="statV" style={{ color: tone }}>typical ~{Math.max(eEdge, 25).toFixed(0)}° <span style={{ color: C.dim, fontSize: 11 }}>(ideal lattice, patch edge)</span></div>
             <div className="statV" style={{ fontSize: 13, marginTop: 2 }}>guaranteed ~{Math.max(guarE, 25).toFixed(0)}° <span style={{ color: C.dim, fontSize: 11 }}>(Panel 1's calibrated floor — everywhere, always)</span></div>
+            {fleet <= FLEET_TODAY_MAX && <div className="statV" style={{ fontSize: 12.5, marginTop: 4, color: C.green }}>measured today: median serving elevation 38°; the highest satellite serves 60% of the time <span style={{ color: C.dim, fontSize: 11 }}>(Ookla, Dec 2026 — use this, not the model, at today's fleet)</span></div>}
           </div>
           <div className="stat" style={{ marginTop: 8 }}>
             <div className="statL">Beam positions per patch vs ~700 available <span style={{ color: C.dim }}>— how thinly beams spread, not a coverage gap</span></div>
@@ -4766,7 +4810,7 @@ function StitchPanel() {
         around: most cycles the scheduler assigns one of the serving satellite's beams to the phone's own cell — drawn
         highlighted with a double ring, off-centerline wherever the phone sits — with the solid line linking phone to
         that beam and a thin tie linking the beam back to its satellite; between dwells a dim dashed line marks the
-        satellite responsible while the phone idles on the paging schedule. Handover = the colors change.
+        satellite responsible while the phone idles on the paging schedule. Handover = the colors change — drawn as seamless; measured on Gen1 it is a ~1 s break about half the time (Measured tab).
       </Info>
       <p className="body" style={{ fontSize: 12, color: C.dim, marginTop: 10 }}>
         Model (derived, schematic): CONUS boundary from Natural Earth (public domain), equirectangular at 38°N; two
@@ -4778,8 +4822,8 @@ function StitchPanel() {
         Voronoi assignment prevents neighbor overlap); beyond that — Gen3's 100,000-satellite scale — a patch physically
         can't hold 700 beams, and active beams per satellite must fall to patch ÷ beam-area (~330 at 100k). Even at
         15,000 satellites it's ~3:1, which is why the zoom's phones blink between lit and
-        between-dwells: Earth-fixed cells and hopping schedules exist at every fleet size. Handover cadence at real
-        speed: every ~1–2 minutes at 15,000 satellites, ~2–3 at 650. US capacity = satellites over CONUS × beams ×
+        between-dwells: Earth-fixed cells and hopping schedules exist at every fleet size. Satellite-change cadence at real
+        speed: modeled at every ~1–2 minutes for 15,000 satellites; measured on today's ~635 it is quicker than any pass-length estimate — half of readings show a new satellite after ~44 s and a new beam after ~16 s. US capacity = satellites over CONUS × beams ×
         50 Mbps claim-anchored — a ceiling, not a forecast. Fleet growth doesn't just add capacity — it deletes the bad
         geometry.
       </p>
@@ -4970,8 +5014,7 @@ function NtnPanel() {
       <Info label="unpack 'efficiency' — where does the capacity actually come from?">
         Serving satellite-unaware phones forces the network into permanent defensive posture, and every defense costs
         capacity. <em>Retransmission stalls:</em> LTE expects acknowledgment of each packet within ~4 ms; the orbital
-        round trip is several times that, so the pipeline stalls — or the network resorts to blind repetition,
-        transmitting everything 2–4× preemptively, which is pure spectral waste. NTN phones support stretched scheduling
+        round trip is several times that, so the pipeline stalls. Blind repetition (sending everything 2–4× preemptively) is one answer; the measured Gen1 network takes the other — one transmission per block and no retransmissions at all, so a lost block is lost to the radio layer and left for higher layers to recover. NTN phones support stretched scheduling
         and more parallel processes, keeping the pipeline full without insurance copies. <em>Access waste:</em> a phone
         with unknown timing misses the connection window and retries at escalating power — battery drain, interference,
         delay; an NTN phone using GPS + ephemeris nails it first try. <em>Permanent margins:</em> when the scheduler can't
@@ -5792,11 +5835,13 @@ const GENS = [
       ["Phased array", "~25 m²"],
       ["Beams", "Few, wide — footprints tens of km"],
       ["Beam bandwidth", "5 MHz DL (leased G-block) · pending: 5 MHz at 800 (owned)"],
-      ["Beam footprint", "~30–45 km across in service (~38 km measured; from ~360 km)"],
-      ["Per-beam DL", "~3.1 Mbps (measured)"],
-      ["Launch", "Falcon 9, ~20+ per flight"],
+      ["Beam footprint", "40–60 km across near overhead, 65–100 km at ~30° (measured, Dec 2026)"],
+      ["Antenna ports", "One per beam in 99.97% of readings — no MIMO (measured)"],
+      ["Satellite change", "New beam ~16 s, new satellite ~44 s; handover completes ~50% (measured)"],
+      ["Per-beam DL", "~3.1 Mbps (measured, UPM); 0.26–2.02 bps/Hz by signal-to-noise (Ookla)"],
+      ["Launch", "Falcon 9, ~20+ per flight; last Gen1 launch June 2025"],
     ],
-    note: "Proof that the link closes at all: adapted LTE with satellite-side Doppler and timing compensation, hitchhiking on ~650+ broadband buses. D2C is a payload, not a V-number.",
+    note: "Proof that the link closes at all: adapted LTE with satellite-side Doppler and timing compensation, hitchhiking on V2 Mini buses — 654 at the July 2025 peak, ~635 in December 2026, in two shells (53° at 360 km, 43° at ~352 km). D2C is a payload, not a V-number. What it measurably does today is on the Measured tab.",
   },
   {
     id: "v2", name: "Dedicated D2C satellites — launching 2027 (claims)", tone: C.amber,
@@ -5831,7 +5876,7 @@ const GENS = [
 const ARTIFACTS = [
   { t: "Phased-array phase stability", d: "Thousands of radiating elements must stay phase-coherent through orbital thermal cycling — pointing error smears a narrow beam's capacity across the footprint." },
   { t: "Doppler & timing pre-compensation", d: "±7.5 km/s and ~2 ms one-way delay, corrected satellite-side from ephemeris so an unmodified phone believes the tower is standing still." },
-  { t: "Laser inter-satellite links", d: "A pass lasts ~3 minutes; ISLs hand traffic to a satellite that can see a gateway, making coverage continuous without a ground station under every beam." },
+  { t: "Laser inter-satellite links", d: "A phone stays on one satellite for well under a minute (measured: half of readings show a new one after ~44 s); ISLs hand traffic to a satellite that can see a gateway, making coverage continuous without a ground station under every beam." },
   { t: "Custom silicon & software radios", d: "Band agility across n252, n70, PCS and future bands in one payload — plus the handset side: X105/MediaTek chipsets carrying SpaceX's bands into phones." },
   { t: "Power & thermal budgets", d: "5× larger arrays demand more generation and heat rejection through eclipse cycles; transmit power is the lever behind every dB fought over in waiver proceedings." },
   { t: "Low-altitude drag operations", d: "Shells at 226–485 km buy ~2.5 dB of link budget but sit in measurable atmosphere: continuous ion-thruster compensation, and 5-year natural-decay compliance." },
@@ -5844,14 +5889,17 @@ function TechTab() {
   return (
     <div>
       <div className="card" style={{ marginBottom: 16 }}>
-        <div className="eyebrow">Fleet status · Aug 2026</div>
+        <div className="eyebrow">Fleet status · Dec 2026</div>
         <p className="body">
-          Of the ~8,000-satellite active Starlink fleet, only the <strong style={{ color: C.amber }}>~650+ V2 Minis carrying the
-          D2C payload</strong> can talk to a phone at all — the rest are broadband-only. The dedicated D2C line (middle column
+          Of the ~8,000-satellite active Starlink fleet, only the <strong style={{ color: C.amber }}>~635 V2 Minis carrying the
+          D2C payload</strong> (654 at the July 2025 peak; none launched since June 2025) can talk to a phone at all — the rest are broadband-only. The dedicated D2C line (middle column
           below) is authorized for up to <strong style={{ color: C.amber }}>15,000 satellites</strong> at 326–335 km; how fast that
           fleet can exist is a launch-cadence problem, modeled in the deployment clock at the bottom of this tab.
         </p>
       </div>
+      <MeasuredNote>The left-hand column below is no longer only filings and inference: Ookla's December 2026 report measured the Gen1
+        network on phones in 22 markets — beams 40–60 km across, one antenna port, a new satellite every ~44 seconds, half of handovers
+        completing, 210 ms round trips.</MeasuredNote>
       <div className="genGrid">
         {GENS.map((g) => (
           <div key={g.id} className="card" style={{ borderTop: `2px solid ${g.tone}`, marginBottom: 0 }}>
@@ -5902,7 +5950,7 @@ function TechTab() {
         </div>
         {(() => {
           const G = {
-            gen1: { alt: 360, mask: 25, beamD: 38, nBeams: 48, nLabel: "~43–48 downlink (converging secondary sources: AIAA “up to 43”; payload teardown 3 DL antennas × 8 beams × 2 polarizations = 48). No SpaceX primary. Early service ran far fewer active LTE carriers — a config fact once misread as beam capability.", ap: "~25 m² · 4 panels: 3 DL + 1 UL (Musk total; teardown split)", mhz: 5, mhzL: "5 MHz leased G-block DL", perBeam: "~3.1 Mbps (UPM-measured)", tone: C.dim },
+            gen1: { alt: 360, mask: 25, beamD: 50, nBeams: 48, nLabel: "~43–48 downlink (converging secondary sources: AIAA “up to 43”; payload teardown 3 DL antennas × 8 beams × 2 polarizations = 48). No SpaceX primary. Early service ran far fewer active LTE carriers — a config fact once misread as beam capability.", ap: "~25 m² · 4 panels: 3 DL + 1 UL (Musk total; teardown split)", mhz: 5, mhzL: "5 MHz leased G-block DL", perBeam: "~3.1 Mbps (UPM-measured)", tone: C.dim },
             v2: { alt: 330, mask: 25, beamD: 8.9, nBeams: 700, nLabel: "undisclosed — ~700-class derived (16× the ~43–48 Gen1 beams). Residual ambiguity: MWC’s “20×20 MHz beams” could parse as twenty 20-MHz beams; the count is genuinely not public.", ap: "~125 m² (5× claim, derived)", mhz: 20, mhzL: "20 MHz owned n252 DL per beam (the “20×20 MHz beams” claim)", perBeam: "~12 Mbps at measured efficiency → ~50 Mbps claim-anchored", tone: C.amber },
             v3: { alt: 350, mask: 25, beamD: 3, nBeams: 0, nLabel: "different product: GHz-wide Ku beams to dish antennas (real gain, powered, steered) — 1 Tbps/satellite claim. No phone radio as specced; it backhauls the femtocells that serve phones instead.", ap: "Ku/E-band arrays", mhz: 0, mhzL: "", perBeam: "", tone: C.blue },
           };
@@ -5967,10 +6015,9 @@ function TechTab() {
           A phased array's beamwidth follows one rule: <span style={{ fontFamily: "var(--mono)", color: C.amber }}>beam angle ≈ wavelength ÷ antenna width</span>.
           At ~2 GHz the wavelength is ~15 cm. Today's ~25 m² array (~5 m across), flying at ~360 km, could in principle
           form a ~1.7° beam about 11 km wide — but it is four panels and forms each beam on a sub-panel, so in service the
-          beams land roughly <strong>30–45 km</strong> across near overhead (Ookla measured ~38 km), wider toward the edges of
-          coverage. The 2027 dedicated D2C satellites shrink that two ways: arrays ~5× the area (~2.2× wider, so a ~2.2×
+          beams land roughly <strong>40–60 km</strong> across near overhead (Ookla's December 2026 measurement; 65–100 km at ~30° elevation). The 2027 dedicated D2C satellites shrink that two ways: arrays ~5× the area (~2.2× wider, so a ~2.2×
           narrower beam) flying a little lower (326–335 km), landing footprints around <strong style={{ color: C.amber }}>5–10 km at nadir</strong> —
-          a ~25× smaller patch of ground per beam. That shrink <em>is</em> the capacity gain: ~25× fewer people share each 20 MHz
+          a roughly 25–40× smaller patch of ground per beam. That shrink <em>is</em> the capacity gain: that many fewer people share each 20 MHz
           channel, and 16× more beams can tile the same region re-using the same 65 MHz. (These are physics-derived
           estimates, not published specs — and the λ/D rule is also why nobody gets sub-km phone beams at 2 GHz from
           orbit without a hundred-meter antenna. AST's ~223 m² arrays buy beams only ~2× tighter than SpaceX's next-gen.)
@@ -5993,6 +6040,541 @@ function TechTab() {
       </div>
 
       <DeployClock />
+    </div>
+  );
+}
+
+/* ------------------------- GEN1 MEASURED TAB (v154) -------------------------
+   Every number in this tab is a measurement published by Ookla Research (Kehoe, Dec 2026):
+   crowdsourced Android scans in 22 markets + RootMetrics US drive tests on T-Mobile, checked
+   against Space-Track orbits. Nothing here is modeled by this site. Amber = satellite,
+   blue = terrestrial comparison (the site-wide convention). */
+const MEAS_SECTIONS = [
+  { id: "meas-intro", label: "Read this first" },
+  { id: "meas-score", label: "1 · Scorecard" },
+  { id: "meas-sky", label: "2 · The sky" },
+  { id: "meas-cycle", label: "3 · The 15-second grid" },
+  { id: "meas-access", label: "4 · Getting on" },
+  { id: "meas-link", label: "5 · The link" },
+  { id: "meas-service", label: "6 · Service & latency" },
+  { id: "meas-load", label: "7 · Filling up" },
+  { id: "meas-fcc", label: "8 · FCC yardstick" },
+  { id: "meas-markets", label: "9 · 22 markets" },
+  { id: "meas-rivals", label: "10 · Rivals" },
+  { id: "meas-next", label: "11 · What it changes" },
+];
+
+// One labelled horizontal bar. Value is always printed (no colour-only encoding); hover gives the full reading.
+function MBar({ label, v, max = 100, color = C.amber, unit = "%", show, note }) {
+  const txt = show || (v + unit);
+  return (
+    <div className="mRow" title={`${label}: ${txt}${note ? " — " + note : ""}`}>
+      <span className="mLbl">{label}</span>
+      <span className="mTrack"><span className="mFill" style={{ width: `${Math.max(0.8, (v / max) * 100)}%`, background: color }} /></span>
+      <span className="mVal">{txt}</span>
+    </div>
+  );
+}
+function MLegend({ items }) {
+  return (
+    <div className="mLegend">
+      {items.map(([c, l]) => <span key={l}><i style={{ background: c }} />{l}</span>)}
+    </div>
+  );
+}
+function MChart({ title, sub, children, foot }) {
+  return (
+    <div className="mChart">
+      <div className="mTitle">{title}</div>
+      {sub && <div className="mSub">{sub}</div>}
+      {children}
+      {foot && <div className="mFoot">{foot}</div>}
+    </div>
+  );
+}
+function MTable({ head, rows, w }) {
+  return (
+    <div style={{ overflowX: "auto" }}>
+      <table className="mTbl">
+        <thead><tr>{head.map((h, i) => <th key={i} style={w && w[i] ? { width: w[i] } : null}>{h}</th>)}</tr></thead>
+        <tbody>{rows.map((r, i) => <tr key={i}>{r.map((c, j) => <td key={j}>{c}</td>)}</tr>)}</tbody>
+      </table>
+    </div>
+  );
+}
+// Small pointer used on other tabs wherever a modeled or claimed figure now has a measurement beside it.
+function MeasuredNote({ children, to = "meas-score" }) {
+  return (
+    <div className="mNote">
+      <span className="mNoteK">MEASURED · Ookla, Dec 2026</span>
+      <span>{children}{" "}
+        <button className="nextlink" style={{ display: "inline", margin: 0, padding: 0 }}
+          onClick={(e) => { e.preventDefault(); window.__navTo("measured", to); }}>see the measurements →</button>
+      </span>
+    </div>
+  );
+}
+
+const MEAS_SCORE = [
+  ["Fleet", "~650+ satellites, one 53° shell assumed in the models", "654 at peak (Jul 2025), ~635 in Dec 2026; two shells — 309 reaching 53°, 327 reaching 43°. Last Gen1 launch: June 2025", "Fleet is no longer growing; the 43° shell is being lowered (356 → 352 km)"],
+  ["Satellites ≥25° up", "~1.5–1.7 (uniform sphere)", "3.5 at 40° latitude · 1.5 at the equator · 1.2 at 56°N · none beyond ~60°", "Latitude, not fleet size, sets today's sky"],
+  ["Which satellite serves you", "The highest / steepest one", "Highest 60% of the time; one of the top two 83%. Median serving elevation 38°", "The site's ~28° typical elevation at 650 satellites was too low"],
+  ["Beam size near overhead", "~38 km across (30–45 km)", "40–60 km across (1,150–3,000 km²); 65–100 km at ~30° elevation", "Wider than the first read; does not move the 2027 bracket"],
+  ["Earth-fixed unit", "A small Earth-fixed cell per beam", "A ~90 km ground cell (7,300 km²) inferred from the tracking-area code; several beams serve one ground cell", "Gen1 beams are 4G cells; the fixed thing is the tracking area"],
+  ["Satellite change", "“Handoff every ~3 minutes — invisible”", "Half of readings show a new beam after ~16 s and a new satellite after ~44 s; 78% of dropped links fall in one second of a 15-second cycle", "Today it is break-then-reconnect, not a seamless handover"],
+  ["Handover", "Seamless (assumed)", "First seen Sep 15, 2025; completes ~50% of the time in a 100 ms window (terrestrial: 2,000 ms); 44 reconnect requests per 100 commands vs 1 on terrestrial", "Recovery is fast: target cell reached within 2 s in 82% of cases"],
+  ["Low elevation", "Blockage + a sin(elevation) link penalty", "Signal moves ≤2.5 dB with elevation; first access succeeds 10% at 15–25°, 62% at 25–30°, 94% above 40°", "The cliff is in access and timing, not signal strength"],
+  ["Signal at the phone", "—", "Median about −120 dBm; 24 dB below T-Mobile terrestrial 4G in a separate US study", "Every phone is at the edge of the cell"],
+  ["Downlink efficiency", "0.62 bps/Hz", "0.26 (SNR ≤0 dB) · 0.82 (3–6 dB) · 2.02 (>12 dB); terrestrial carries 1.1–2.2× more per hertz", "The site's anchor sits inside the measured range"],
+  ["Antenna ports / MIMO", "None on Gen1 (assumed)", "One port in 99.97% of readings across 655 satellites", "Confirms MIMO is a 2027 gain, not a tuning option"],
+  ["Uplink", "0.10 bps/Hz (FCC milestone floor, not measured)", "Full power in 99.9% of data seconds; QPSK on 93% of blocks; no 64QAM; one transmission per block", "The uplink is power-limited, as the site assumes — still no measured bps/Hz"],
+  ["Round-trip latency", "Factsheet: “sub-50 ms” (design claim for 2027)", "210 ms median on Starlink Mobile · 152 ms roaming · 79 ms T-Mobile 4G", "Most of the gap is routing, not orbit"],
+  ["Texts & light data", "“Texts work”", "86% of texts delivered (98% terrestrial), median ~16 s; light-data test succeeds 60–63% (93% terrestrial)", "A coverage product with measurable friction"],
+];
+
+function MeasuredTab() {
+  const sat = C.amber, terr = C.blue;
+  return (
+    <div>
+      <SubNav items={MEAS_SECTIONS} />
+
+      <div className="card" id="meas-intro" style={{ borderTop: `2px solid ${C.green}` }}>
+        <div className="eyebrow" style={{ color: C.green }}>Gen1, measured — what today's network actually does <Src k="ookla26" topic="measured-gen1" /></div>
+        <p className="body">
+          The rest of this site argues about a network that does not exist yet. This tab is the one that does: the
+          ~635 first-generation satellites serving ordinary 4G phones today. In December 2026 Ookla Research published a
+          112-page technical report built on two sources — background signal readings from Android phones in
+          <strong> 22 countries and territories</strong>, and RootMetrics drive tests on T-Mobile across 49 US states
+          that logged every message the phone's modem exchanged — each checked against the US Space Force's published
+          orbits. <strong>Every number below is from that report. Nothing on this tab is modeled by this site.</strong>
+        </p>
+        <div className="statGrid" style={{ gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))" }}>
+          <div className="stat"><div className="statL">Dropped links in one second of every 15</div><div className="statV" style={{ fontSize: 22, color: sat }}>78%</div><div className="mFoot">7% on terrestrial 4G, same phones</div></div>
+          <div className="stat"><div className="statL">Reconnect within 2 s of a drop</div><div className="statV" style={{ fontSize: 22, color: sat }}>~67–70%</div><div className="mFoot">median 0.9 s to a new connection</div></div>
+          <div className="stat"><div className="statL">Satellites ≥25° up at 40° latitude</div><div className="statV" style={{ fontSize: 22, color: sat }}>3.5</div><div className="mFoot">1.5 at the equator · none past ~60°</div></div>
+          <div className="stat"><div className="statL">Median round trip</div><div className="statV" style={{ fontSize: 22, color: sat }}>210 ms</div><div className="mFoot">79 ms on T-Mobile's own 4G</div></div>
+        </div>
+        <Info label="how far to trust these numbers — the report's own limits">
+          <strong>Android only.</strong> Apple's satellite features are outside the study. <strong>Drive tests are
+          Samsung Galaxy S24/S25 on T-Mobile in the US</strong>, mostly in moving cars; the terrestrial comparison is
+          taken at the edge of T-Mobile coverage, not across its network. <strong>A phone can identify a cell without
+          having service</strong>, so cell maps are not service maps. Several comparisons (the −127/−126 dBm split, the
+          timing bands, the three forecast groups) were chosen after looking at the data, and Ookla says so.
+          <strong> The measurements describe what phones saw, not the network's rules</strong> — which beams were
+          free, how they were assigned and why connections were released would need SpaceX's or the operator's own
+          records. Where Ookla declines to claim a cause, this tab does too.
+        </Info>
+      </div>
+
+      <SectionHead n="1" color={C.green} title="Scorecard — what the site assumed vs what was measured"
+        deck="Each row is a place where this site carried an assumption, a model output or a company claim about Gen1. The third column is the measurement." />
+      <div className="card" id="meas-score">
+        <MTable w={["13%", "22%", "37%", "28%"]} head={["Quantity", "This site, before v154", "Measured (Ookla, Dec 2026)", "Reading"]} rows={MEAS_SCORE} />
+        <p className="body" style={{ fontSize: 12.5, color: C.dim, marginTop: 12 }}>
+          What the report does <em>not</em> touch: the 2027 beam bracket (4.4 / 8.9 / 19.9 km), the spectrum position, the
+          ground-layer sizing and the fourth-carrier economics. Those remain derived or claim-anchored. What it changes is
+          the starting line those claims are measured from.
+        </p>
+      </div>
+
+      <SectionHead n="2" color={sat} title="The sky — two shells, and latitude decides everything"
+        deck="From published orbits, October 6–8, 2026 (before the 43° shell began descending). “High enough” means 25° or more above the horizon." />
+      <div className="card" id="meas-sky">
+        <div className="benchGrid">
+          <MChart title="Average satellites high enough at once" sub="by latitude · orbits, Oct 6–8, 2026">
+            <MBar label="Equator" v={1.5} max={4} unit="" color={sat} note="Kampala, Quito, Kinshasa" />
+            <MBar label="40° · Denver, Madrid, Beijing" v={3.5} max={4} unit="" color={sat} />
+            <MBar label="46–48° · Seattle, Zurich" v={2.75} max={4} show="2.7–2.8" color={sat} />
+            <MBar label="56°N · Edinburgh" v={1.2} max={4} unit="" color={sat} />
+            <MBar label="60° and beyond · Oslo, Helsinki" v={0} max={4} show="0" color={sat} />
+          </MChart>
+          <MChart title="Share of time with no satellite high enough" sub="by latitude · orbits, Oct 6–8, 2026"
+            foot="Between the equator and 22° there are 130–200 such gaps a day, typically 30–40 s each. At 56° south the figure is 13%: the 53° shell flies ~13 km lower in the far north than the far south.">
+            <MBar label="Equator" v={8} max={50} color={sat} />
+            <MBar label="24° · Dhaka, Miami" v={5} max={50} color={sat} />
+            <MBar label="24–36° · southern US" v={3.5} max={50} show="2–5%" color={sat} />
+            <MBar label="40°" v={0.1} max={50} show="<0.1%" color={sat} />
+            <MBar label="47°" v={1.5} max={50} color={sat} />
+            <MBar label="56°N" v={17} max={50} color={sat} />
+            <MBar label="58° · north of Inverness" v={50} max={50} show="~50%" color={sat} />
+          </MChart>
+        </div>
+        <p className="body" style={{ marginTop: 14 }}>
+          <strong>Who serves whom.</strong> From the equator to 40° the 53° shell supplies about 40% of an average phone's
+          readings; at 40–44°, where the 43° shell turns back and lingers, its share falls to ~25%; past 48° it is over
+          98%. So most of the lower 48 states are served mainly by the <em>43° shell</em> and the northern tier from
+          Seattle to the Great Lakes by the 53° shell. Nationwide the 43° shell supplies 62% of readings in Australia
+          and 65% in New Zealand; in Kazakhstan the 53° shell supplies 67%.
+        </p>
+        <p className="body" style={{ marginTop: 10 }}>
+          <strong>The geometry is not service.</strong> Among phones with no terrestrial signal and a partner SIM, fewer
+          than half of readings showed Starlink Mobile service even with the highest satellite 40–50° up — a roof or a
+          tree is enough. When the highest satellite was only 15–25° up, the share was a further 10 percentage points
+          lower (12 in the US). In Yosemite Valley, terrain alone cuts time with a satellite ≥25° in view from 99.7% on
+          open ground to 96% on the valley floor.
+        </p>
+        <Info label="the fleet moved in late 2026 — and coverage near the equator got worse for six weeks">
+          From mid-October 2026 the 43° shell descended from 356 km to 352 km in two ~2 km steps, satellites moving on
+          different days. Lower satellites travel faster, so spacing along each plane went uneven. Time with no
+          satellite ≥25° up rose from ~8% to ~13% at the equator, from under 5% to ~11% at 24° latitude, and from
+          under 10% to ~16% near 12°, before recovering by early December. Uneven spacing explains nearly all of it;
+          the lower altitude itself costs about 0.5 points permanently. North of 50° nothing changed. Ookla's
+          recommendation to SpaceX: give partner operators advance notice of spacing changes. For anyone planning a
+          launch in an equatorial market, this is the number to ask about.
+        </Info>
+      </div>
+
+      <SectionHead n="3" color={C.red} title="The 15-second grid — when links drop, and why"
+        deck="US drive tests, September 2025 to November 2026. The network reassigns beams at :12, :27, :42 and :57 past each minute — the same grid Starlink's broadband service uses." />
+      <div className="card" id="meas-cycle">
+        <div className="benchGrid">
+          <MChart title="Dropped links falling in the peak second" sub="share of all drops · same phones on both networks"
+            foot="An even spread would put ~7% of drops in any one second of fifteen. Counting each phone equally gives 72% rather than 78%.">
+            <MLegend items={[[sat, "Starlink Mobile"], [terr, "Terrestrial 4G"]]} />
+            <MBar label="Starlink Mobile" v={78} color={sat} />
+            <MBar label="Terrestrial 4G" v={7} color={terr} />
+          </MChart>
+          <MChart title="Connections lost in the peak second" sub="by how many satellites will be higher than yours 15 s later"
+            foot="Of connections open at the first peak second they reach, 30% drop. In the second starting four seconds into the cycle, under 1% do.">
+            <MBar label="None higher" v={14} color={sat} />
+            <MBar label="One higher" v={50} color={sat} />
+            <MBar label="Two or more higher" v={74} color={sat} />
+          </MChart>
+        </div>
+        <p className="body" style={{ marginTop: 14 }}>
+          <strong>It is the geometry, not the signal.</strong> Before a drop the signal is flat — a median −116 dBm ten
+          seconds out, −117 one second out — then falls 20 dB in two seconds: the beam is taken away. Two test phones on
+          the same beam lose their links within half a second of each other 93% of the time. Signal strength and
+          signal-to-noise predict drops less well than knowing which satellite is about to be highest. Ookla could
+          forecast vulnerable links two seconds ahead from public orbit data alone: on later drives 8% of connections
+          dropped when no other satellite would be higher, 27% with one, 51% with two or more.
+        </p>
+        <p className="body" style={{ marginTop: 10 }}>
+          <strong>Recovery is quick.</strong> The network accepts fewer than 1% of requests to resume a dropped
+          connection, so the phone starts a new one — a median 0.9 s later. About 67–70% of drops are back within two
+          seconds; about 10% take more than 17 s. When another satellite was about to be higher, 78% of the quick
+          reconnections landed on a different satellite. An app sees a stall, not a disconnection: a transfer of a few
+          seconds can finish between two peaks, one longer than 15 seconds must cross at least one.
+        </p>
+        <div className="benchGrid" style={{ marginTop: 14 }}>
+          <MChart title="Handover completed in the 100 ms allowed" sub="first command of a run · by serving-satellite elevation"
+            foot="Overall ~50%, the same parked and above 100 km/h. Terrestrial 4G in the same tests mostly allows 2,000 ms.">
+            <MBar label="15–40°" v={55} color={sat} />
+            <MBar label="40–55°" v={46} color={sat} />
+            <MBar label="Above 55°" v={27} color={sat} />
+          </MChart>
+          <MChart title="Reached the target cell within two seconds" sub="completed handover, or failed and reconnected on the target"
+            foot="After ~67% of failed handovers the phone's next connection is on a cell with the target code, a median 0.7 s later. Counting failures alone overstates the harm.">
+            <MBar label="Up to 30°" v={69} color={sat} />
+            <MBar label="30–40°" v={77} color={sat} />
+            <MBar label="40–55°" v={85} color={sat} />
+            <MBar label="Above 55°" v={88} color={sat} />
+          </MChart>
+        </div>
+        <Info label="how often things change, on a phone standing still">
+          Stationary phones report the same beam in 46% of readings 10–12 s apart and the same satellite in 81%; the
+          halfway points are about 16 s for beams and 44 s for satellites. A test phone logging every second for two
+          minutes sees a median of three satellites and seven beams. One stationary phone in Brazil cycled through 6
+          satellites, 23 beams and 6 ground cells in ten minutes. Handover commands themselves have halved — 3.9 per
+          connected minute in January 2026, 1.9 from August — after the network lengthened the wait before a phone
+          reports a stronger neighbour from 256 to 480 ms. And the release decision is knife-edge: at −127 dBm on the
+          current cell the network told the phone to disconnect 61% of the time and never to switch; at −126 dBm it
+          told it to switch 55% of the time.
+        </Info>
+      </div>
+
+      <SectionHead n="4" color={sat} title="Getting on — elevation is an access problem"
+        deck="First attempts to reach the network outside handovers, US drive tests, March 2025 to November 2026." />
+      <div className="card" id="meas-access">
+        <div className="benchGrid">
+          <MChart title="First access attempt succeeds" sub="by satellite elevation"
+            foot="Overall 84% on Starlink Mobile vs 89% at the edge of terrestrial 4G. Phones spend ~20% of their time below 35°, where ~70% of failed first attempts happen.">
+            <MBar label="15–25°" v={10} color={sat} />
+            <MBar label="25–30°" v={62} color={sat} />
+            <MBar label="30–35°" v={81} color={sat} />
+            <MBar label="35–40°" v={89} color={sat} />
+            <MBar label="40–60°" v={94} color={sat} />
+            <MBar label="60–90°" v={95} color={sat} />
+          </MChart>
+          <div>
+            <p className="body">
+              <strong>Why the 25° line is real — and soft.</strong> Fewer than 1% of readings on a rising satellite put
+              it below 25°. But the signal is not what fails: it changes by at most 2.5 dB between 25° and overhead,
+              where distance alone predicts ~6 dB, so the satellite is probably directing more power toward the
+              horizon. Terrain sits in the path in only ~0.4% of readings, and how the phone is held moves the signal by
+              less than 0.5 dB.
+            </p>
+            <p className="body" style={{ marginTop: 10 }}>
+              The likelier culprit is 4G itself. The standard lets a phone advance its timing by the equivalent of
+              ~100 km. At 25–35° phones use nearly that whole range (the middle 90% of values span ~80 km, against
+              11 km at 70–80°), and at the ends of the range only a third to two-thirds complete the connection. A
+              satellite-aware 5G NTN phone computes its own timing — which is the access gain the 2027 system is
+              buying.
+            </p>
+            <p className="body" style={{ marginTop: 10 }}>
+              <strong>Try another beam.</strong> After a failed request, a retry on the same beam succeeds ~10% of the
+              time; on a different beam ~70%.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <SectionHead n="5" color={sat} title="The link — weak, single-stream, and flat out on the uplink"
+        deck="Signal strength from background scans in all markets; throughput and power from US drive tests, January to November 2026." />
+      <div className="card" id="meas-link">
+        <div className="benchGrid">
+          <MChart title="Downlink data per hertz, by signal-to-noise" sub="bits per second per hertz · one 5 MHz carrier · same phones"
+            foot="Median over seconds with data and at least 50 scheduled resource blocks. At comparable signal-to-noise above 12 dB terrestrial still carries ~1.5× as much.">
+            <MLegend items={[[sat, "Starlink Mobile"], [terr, "Terrestrial 4G"]]} />
+            {[["Up to 0 dB", 0.26, 0.29], ["0–3 dB", 0.51, 0.93], ["3–6 dB", 0.82, 1.30], ["6–9 dB", 1.17, 1.72], ["9–12 dB", 1.62, 2.41], ["Above 12 dB", 2.02, 4.42]].map(([l, s, t]) => (
+              <div key={l} style={{ marginBottom: 6 }}>
+                <MBar label={l} v={s} max={4.5} unit="" show={s.toFixed(2)} color={sat} note="Starlink Mobile" />
+                <MBar label="" v={t} max={4.5} unit="" show={t.toFixed(2)} color={terr} note={l + " · terrestrial 4G"} />
+              </div>
+            ))}
+          </MChart>
+          <div>
+            <MChart title="Uplink, share of readings" sub="satellite vs the same phones on terrestrial 4G">
+              <MLegend items={[[sat, "Starlink Mobile"], [terr, "Terrestrial 4G"]]} />
+              <MBar label="Data at full power" v={99.9} color={sat} />
+              <MBar label="" v={92} color={terr} note="terrestrial, at equal received signal" />
+              <MBar label="Simplest modulation (QPSK)" v={93} color={sat} />
+              <MBar label="" v={69} color={terr} note="terrestrial" />
+            </MChart>
+            <MChart title="Downlink modulation on satellite" sub="share of blocks">
+              <MBar label="QPSK · 2 bits" v={55} color={sat} />
+              <MBar label="16QAM · 4 bits" v={36} color={sat} />
+              <MBar label="64QAM · 6 bits" v={9} color={sat} />
+            </MChart>
+          </div>
+        </div>
+        <p className="body" style={{ marginTop: 14 }}>
+          <strong>Signal.</strong> The median phone sees about −120 dBm; a separate US study (Garcia-Cabeza et al.)
+          put satellite at −121 dBm against −97 dBm on T-Mobile's terrestrial 4G, a 24 dB gap. The fleet is strikingly
+          uniform: the middle 90% of more than 640 satellites sit within ~0.3 dB of each other, with no difference
+          between shells or between sunlight and shadow. Over half the variation in signal is between readings on the
+          same phone on the same day.
+        </p>
+        <p className="body" style={{ marginTop: 10 }}>
+          <strong>Three structural limits of the adapted-LTE payload.</strong> One antenna port per beam in 99.97% of
+          readings (terrestrial cells announce two or four in 99.2%) — no MIMO. One transmission per uplink block and
+          effectively no retransmissions. And the modem never recorded more than 593 one-millisecond downlink intervals
+          assigned to a phone in a second, against ~1,000 on terrestrial 4G. Beams themselves measure 40–60 km across
+          near overhead and 65–100 km at ~30°, hold the same label for a typical 15–20 s, and avoid sharing a
+          reference-signal pattern with their neighbours on the same satellite (6% of changes keep the pattern, against
+          16.5% by chance).
+        </p>
+      </div>
+
+      <SectionHead n="6" color={sat} title="Service and latency — what a customer experiences"
+        deck="RootMetrics tests on T-Mobile, US, 2026." />
+      <div className="card" id="meas-service">
+        <div className="benchGrid">
+          <MChart title="Round-trip time for a small packet" sub="median, milliseconds · July to November 2026"
+            foot="Variation inside one test (95th minus 5th percentile): 142 ms on satellite, 17 ms roaming, 38 ms on T-Mobile 4G.">
+            <MLegend items={[[sat, "Starlink Mobile"], [terr, "Terrestrial"]]} />
+            <MBar label="Starlink Mobile" v={210} max={220} unit=" ms" color={sat} />
+            <MBar label="Roaming on other operators" v={152} max={220} unit=" ms" color={terr} />
+            <MBar label="T-Mobile's own 4G" v={79} max={220} unit=" ms" color={terr} />
+          </MChart>
+          <MChart title="Light-data test completes all 20 downloads" sub="by signal-to-noise during the test"
+            foot="63% overall. By dropped links during the test: 72% with none, 56% with one, 35% with two or more.">
+            <MBar label="Up to 3 dB" v={27} color={sat} />
+            <MBar label="3–6 dB" v={66} color={sat} />
+            <MBar label="6–9 dB" v={85} color={sat} />
+            <MBar label="Above 9 dB" v={96} color={sat} />
+          </MChart>
+        </div>
+        <p className="body" style={{ marginTop: 14 }}>
+          <strong>The latency is mostly plumbing.</strong> Satellite tests reach the internet over IPv4 from the same
+          small address pools as T-Mobile's roaming traffic (T-Mobile's own network is 99% IPv6), and 88% of test files
+          were served from just three areas — Los Angeles, Dallas and Chicago — a median 1,620 km from the phone
+          against ~400 km on T-Mobile's own network. Compared like-for-like with roaming on the same phone in the same
+          area, satellite is a median 47 ms slower, and only 9 ms slower on the fastest packets. The orbit is a small
+          part of 210 ms; home-routing the traffic is most of it.
+        </p>
+        <p className="body" style={{ marginTop: 10 }}>
+          <strong>Texts.</strong> 86% of texts sent over Starlink Mobile arrive, against 98% on the terrestrial
+          network. A delivered text takes a median ~16 s to reach a phone on satellite (about one second between two
+          terrestrial phones), and ~14 s of that passes before the receiving phone is even paged. The same ~14 s
+          appears when T-Mobile sends texts over the signalling channel on its terrestrial network — so this looks
+          like a core-network delay an operator could trace, not a property of the satellite.
+        </p>
+      </div>
+
+      <SectionHead n="7" color={C.red} title="Filling up — the first measured sign of load"
+        deck="Share of strong readings (−108 dBm or better) at the best signal quality. Quality compares the cell's reference signal with everything else on the channel, so traffic lowers it." />
+      <div className="card" id="meas-load">
+        <div className="benchGrid">
+          <MChart title="United States — strong readings at best quality" sub="by half-year · Samsung phones"
+            foot="On terrestrial 4G the equivalent share is ~1%: those cells are rarely idle. The fall appeared on the same phones, in the same ground cells, under both shells.">
+            <MBar label="H1 2025" v={78} color={sat} />
+            <MBar label="H2 2025" v={75} color={sat} />
+            <MBar label="H1 2026" v={64} color={sat} />
+            <MBar label="H2 2026 (to mid-Nov)" v={53} color={sat} />
+          </MChart>
+          <MChart title="Day against night, United States" sub="best-quality share"
+            foot="Daytime fell 27 points, night 9. More daytime traffic would explain it; Ookla notes a change on the satellites could also have contributed.">
+            <MBar label="Day · before Oct 2025" v={77} color={sat} />
+            <MBar label="Day · from Jun 2026" v={50} color={sat} />
+            <MBar label="Night · before Oct 2025" v={80} color={sat} />
+            <MBar label="Night · from Jun 2026" v={71} color={sat} />
+          </MChart>
+        </div>
+        <p className="body" style={{ marginTop: 14 }}>
+          The US share first slipped in the two weeks after T-Mobile opened the service to app data on October 1,
+          2025, and stepped down again in late May–June 2026. Australia and Canada fell from ~75% to ~60%. Brazil is
+          the sharpest case: among readings of −116 dBm or stronger, the share at <em>poor</em> quality went from 8% in
+          August and 9% in September to 26% in October and 39% in early November, around Vivo's October 26 launch. This
+          is what “a coverage product, not a capacity product” looks like when customers arrive: a 5 MHz beam tens of
+          kilometres wide has very little to give. Ookla is careful that phone readings cannot separate traffic from
+          interference; operator traffic records would.
+        </p>
+      </div>
+
+      <SectionHead n="8" color={C.red} title="The FCC yardstick — measured against the first milestone"
+        deck="The EchoStar licences carry a first interim test of 5 dB downlink SINR at 70% availability; the October 30, 2026 D2D notice (FCC 26-71) asks how such requirements should be measured." />
+      <div className="card" id="meas-fcc">
+        <div className="benchGrid">
+          <MChart title="Galaxy S25 tests reaching 5 dB on today's network" sub="same tests, two ways of reading the same signal"
+            foot="Android reads a median 1.5 dB below the modem. In 22% of tests one reading passes and the other fails.">
+            <MBar label="Android's reported value" v={25} color={sat} />
+            <MBar label="The modem's own value" v={40} color={sat} />
+            <MBar label="Milestone availability target" v={70} color={C.dim} note="first interim milestone, for comparison" />
+          </MChart>
+          <div>
+            <p className="body">
+              Today's Gen1 network on a leased 5 MHz channel is not the system the milestones will test — that is the
+              2027 satellites on owned spectrum. But this is the only measured baseline there is, and it sits well below
+              the line: a quarter to two-fifths of tests reach 5 dB, against a 70% target, and only about one test in
+              five on satellite has a signal-to-noise ratio of 6 dB or more.
+            </p>
+            <p className="body" style={{ marginTop: 10 }}>
+              The second finding matters as much as the first. <strong>Which reading counts, averaged over how long, is
+              undefined</strong> — and the choice moves the pass rate by 15 points. Ookla's sixth recommendation is
+              addressed to regulators: specify the reading and the averaging period before setting a rule. Until the
+              FCC does, the milestone is a number without a ruler.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <SectionHead n="9" color={terr} title="Twenty-two markets — where it is live, and what each one shows"
+        deck="17 consumer markets, Puerto Rico as part of the US launch, and four with emergency or trial use only. Signal differences compare the same phone models, against Australia or the United States." />
+      <div className="card" id="meas-markets">
+        <MTable w={["15%", "20%", "17%", "48%"]} head={["Market", "Partner", "Start", "What the measurements show"]} rows={[
+          ["New Zealand", "One NZ", "Dec 2024 (first anywhere)", "Signal +1.3 dB vs Australia. Ground cells span 99.3% of land. 43° shell supplies 65% of readings, 77% around Wellington. Moved to a higher band Sep 2025 with no measurable signal change."],
+          ["United States + Puerto Rico", "T-Mobile", "Beta Feb 2025 · T-Satellite Jul 2025 · app data Oct 2025", "Reference market. Cells span 95% of lower-48 land (90% when service is required). 67% of strong readings at best quality, falling. Puerto Rico −1.9 dB vs the mainland."],
+          ["Japan", "KDDI · SoftBank · NTT DOCOMO", "Apr 2025 · Apr 10, 2026 · Apr 27, 2026", "Three operators on one constellation. The same phone saw the same satellite on KDDI and DOCOMO in 78% of comparisons — and on SoftBank and either other in only 5–7%. Cells span 96% of land (86% with service)."],
+          ["Australia", "Telstra", "Jun 2025", "Reference market. Cells span 67.5% of land. Two channels 5 MHz apart in one band. 43° shell supplies 62% of readings, 76% in Tasmania. 70% at best quality."],
+          ["Canada", "Rogers", "Beta Jul 2025", "Signal −0.4 dB vs the US. 66% at best quality, falling with the US."],
+          ["Chile · Peru", "Entel", "End of 2025", "+0.7 dB and +0.3 dB vs Australia. Highest satellite serves 74% / 73% of the time. Southern Chile (53°S) is served by the 53° shell alone. Chile: 25% at best quality."],
+          ["United Kingdom", "Virgin Media O2", "Feb 2026", "Weakest signal measured: −4.0 dB vs Australia on the same models. Almost no local cells near borders — see below."],
+          ["Philippines", "Globe", "Jun–Oct 2026", "−1.2 dB vs Australia on like models. Cells span 99.7% of land. Low latitude: more time with only low satellites in view."],
+          ["Kazakhstan", "not named in the report", "Jun–Oct 2026", "+1.6 dB vs Australia — the strongest measured. Spans 41–55°N: the south sees both shells, Astana almost only the 53° shell."],
+          ["DR Congo · Uganda · Ecuador · Costa Rica · Panama · Bangladesh", "not named in the report", "Jun–Oct 2026", "Equatorial and low-latitude launches. Costa Rica −0.8 dB, Ecuador −1.2 dB. At these latitudes no satellite is ≥25° up for 5–8% of the time, in brief, frequent gaps."],
+          ["Brazil", "Vivo", "Trial Jul 2026 · launch Oct 26, 2026", "−1.7 dB vs Australia. Highest satellite serves only 48% of the time. Poor-quality share 8% → 39% across the launch."],
+          ["Jamaica · Spain · Venezuela", "emergency activations", "—", "In La Guaira, Venezuela, 486 satellites served one ground cell under a single cell identity over eight weeks. Jamaica used hundreds of identities."],
+          ["Italy", "Fastweb + Vodafone", "Trial", "One ground cell; one cell identity in 96% of readings across more than 200 satellites."],
+        ]} />
+        <p className="body" style={{ fontSize: 12.5, color: C.dim, marginTop: 10 }}>
+          Over a year the median satellite served phones in 11 of these markets, and 42% of satellites served 12 or more:
+          every market shares one fleet. This list is the markets Ookla studied, not SpaceX's full partner roster.
+        </p>
+        <div className="bench" style={{ marginTop: 14, borderLeft: `2px solid ${C.red}` }}>
+          <div className="benchT">The UK — a regulator's power limit you can see in the data</div>
+          <div className="benchW" style={{ color: "#C7D1E2" }}>
+            Ofcom's licence caps the power reaching the ground from all satellites at −111 dBW/MHz/m² outside the
+            licensed 1800 MHz frequencies — and, at the border or coastline of any neighbouring country or territory,
+            on the licensed frequencies too. SpaceX told Ofcom it would have to cut power before reaching a border,
+            avoid placing beams on border cells, and that Northern Ireland and the south-east would “likely see little
+            to no meaningful” service. Ofcom kept the limits.
+          </div>
+          <div className="benchGrid" style={{ marginTop: 10 }}>
+            <MChart title="O2 phones reporting a local Starlink cell" sub="index · comparable UK places ≥150 km from any neighbour = 100 · Mar 5 – Nov 13, 2026">
+              <MBar label="Northern Ireland" v={2} color={sat} unit="" />
+              <MBar label="SE England, ≤75 km from France/Belgium" v={3} color={sat} unit="" />
+              <MBar label="Near the Isle of Man (50–100 km)" v={20} color={sat} unit="" />
+              <MBar label="75–100 km from a neighbour" v={29} color={sat} unit="" />
+              <MBar label="100–150 km from a neighbour" v={66} color={sat} unit="" />
+            </MChart>
+            <div className="benchW" style={{ color: "#C7D1E2" }}>
+              The UK signal was weaker on every phone model compared once repeat readings were required (−4.7 dB), at
+              every satellite elevation. Ookla does not attribute either effect to the rule from phone readings
+              alone — the licence also confines service to UK territory, which is a second reason to keep beams back
+              from a border. <strong style={{ color: C.text }}>The consultancy reading:</strong> in any market with
+              close neighbours, the binding coverage constraint may be the regulator's cross-border limit rather than
+              the satellite — and it is negotiated before launch, not engineered after. The US analogue is the
+              power-flux ceiling in{" "}
+              <button className="nextlink" style={{ display: "inline", margin: 0, padding: 0 }}
+                onClick={() => window.__navTo("spectrum", "spec-seams")}>Spectrum → The seams</button>; in Maine the 53°
+              shell supplies about half the share it does elsewhere at that latitude, and Ookla cannot tell whether
+              beams are steered differently near the Canadian border.
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <SectionHead n="10" color={terr} title="Rivals, measured — AST SpaceMobile and Skylo"
+        deck="From published orbits and trial readings. These are times a satellite could be in view, not service availability." />
+      <div className="card" id="meas-rivals">
+        <div className="benchGrid">
+          <MChart title="AST BlueBird ≥25° above the horizon" sub="average minutes a day · November 2026 · 12 satellites at operating height"
+            foot="A year earlier with five satellites London had 70 minutes. Passes last ~4 minutes, come in groups ~20 minutes apart, and the longest daily gap is 8–11 hours.">
+            <MBar label="London" v={169} max={1440} unit=" min" color={terr} />
+            <MBar label="Sapporo" v={130} max={1440} unit=" min" color={terr} />
+            <MBar label="40°N · Philadelphia" v={115} max={1440} show="just under 2 h" color={terr} />
+            <MBar label="Fukushima" v={100} max={1440} unit=" min" color={terr} />
+            <MBar label="30°N · Houston" v={90} max={1440} unit=" min" color={terr} />
+            <MBar label="Lerwick, Shetland" v={31} max={1440} unit=" min" color={terr} />
+            <MBar label="A full day, for scale" v={1440} max={1440} show="1,440 min" color={C.dim} />
+          </MChart>
+          <div>
+            <p className="body">
+              <strong>AST SpaceMobile</strong> has 12 BlueBirds a little over 500 km up (BlueBird 7 reached a lower
+              orbit than planned and was deorbited). In its November 2026 filing AST itself describes intermittent
+              service and estimates 45–60 satellites for continuous coverage of its key markets. Trial readings line
+              up with passes — a BlueBird was ≥20° up for 95% of US trial readings, 91% of sessions in Japan
+              (Rakuten) and 80% in the UK (VodafoneThree), where every reading showed no service. Starlink Mobile
+              at 40° latitude has a satellite ≥25° up more than 99.9% of the time. The architecture this site
+              uses AST as a cross-check for is real; the constellation is not there yet.
+            </p>
+            <p className="body" style={{ marginTop: 10 }}>
+              <strong>Skylo</strong> connects recent Pixel and Galaxy phones (Verizon SIMs; Orange France from early
+              2026) to geosynchronous satellites ~36,000 km up for text and emergency messages — about 500 ms round
+              trip for light alone. Two findings matter for demand modelling: phones reporting Skylo are
+              <strong> 2.4× more numerous from May to September</strong> than in other months, in both 2025 and 2026,
+              and about 80% of located phones were outside any village, town or city, ~60% of US ones west of the
+              100th meridian. Satellite-to-phone demand today is seasonal, outdoor and western.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <SectionHead n="11" color={C.green} title="What it changes — for 2027, and for this site"
+        deck="Ookla's six recommendations, and how the measurements bear on the claims the rest of the site examines." />
+      <div className="card" id="meas-next">
+        <div className="benchGrid">
+          <div className="bench"><div className="benchT">1 · Choose the satellite that will be highest in 15 seconds</div><div className="benchW">72% of peak-second drops happen when another satellite is about to be higher; 91% of those connections began less than 15 s earlier. This is a scheduling change, not new hardware — the single cheapest reliability gain available to Gen1, and the first thing to watch for in 2027.</div></div>
+          <div className="bench"><div className="benchT">2 · Follow the phone for two seconds after it reports a stronger cell</div><div className="benchW">Releases, completed handovers and fresh connections all end in the same place. Above 55° the first transmission succeeds 28% of the time during handover and 84% just afterward on the same target.</div></div>
+          <div className="bench"><div className="benchT">3 · Favour satellites at least 25° up for first access</div><div className="benchW">Phones spend ~2% of their time below 25° but record 25–30% of first-attempt failures there; in ~70% of those cases a higher satellite was available.</div></div>
+          <div className="bench"><div className="benchT">4 · Tell partner operators before changing orbital spacing</div><div className="benchW">The late-2026 descent widened equatorial gaps from ~8% to ~13% of the time for about six weeks.</div></div>
+          <div className="bench"><div className="benchT">5 · Trace a text from sender to first page</div><div className="benchW">~14 of the ~16 seconds pass before the receiving phone is alerted, on satellite and on terrestrial signalling alike.</div></div>
+          <div className="bench"><div className="benchT">6 · Regulators: specify the reading and the averaging period</div><div className="benchW">Android and modem readings of the same signal disagree on a 5 dB threshold in 22% of tests.</div></div>
+        </div>
+        <p className="body" style={{ marginTop: 14 }}>
+          <strong>Bearing on the 2027 claims.</strong> Three of Gen1's measured limits are exactly what the next system
+          says it removes: a single antenna port (MIMO), 4G timing and access that break down below ~35° (satellite-aware
+          5G NTN), and 5 MHz beams 40–60 km wide that are already showing load (20 MHz beams a fraction of the area).
+          Two are not hardware problems at all and need not wait: the 15-second reassignment that drops nearly a third of
+          open connections, and the home-routed core that turns an orbit worth single-digit milliseconds into a 210 ms round trip. And one is
+          simply new information the bull case has to absorb: a seamless satellite-to-satellite handover is, as of
+          December 2026, a promise — the measured network completes half of them.
+        </p>
+        <div className="hilite">
+          <button className="hiliteBtn" onClick={() => window.__navTo("verdict", "ver-watch")}>▸ The verdict — the two measured items now on the watch list</button>
+        </div>
+      </div>
     </div>
   );
 }
@@ -6055,7 +6637,7 @@ const REG_RISKS = [
     sev: "use-it-or-lose-it",
     sc: "red",
     unlocks: "Continued license validity — SINR, availability, uplink throughput and spectral-efficiency tests over 90% of each BEA's geography.",
-    fails: "Miss all first-interim metrics and the final deadline accelerates a year; miss the final metrics and the license terminates automatically. Capital can't shortcut a coverage test.",
+    fails: "Miss all first-interim metrics and the final deadline accelerates a year; miss the final metrics and the license terminates automatically. Capital can't shortcut a coverage test. Measured baseline (Ookla, Dec 2026): today's Gen1 network reaches 5 dB in only 25–40% of drive tests against the 70% first-interim target, and the answer swings 15 points on whether Android's or the modem's reading is used — the Oct 30, 2026 NPRM (FCC 26-71) asks exactly how to measure it.",
     moves: "The fleet slider — this is the clock the launch cadence is racing",
     to: ["coverage", "cov-6-stitching"], toLbl: "the stitching panel",
   },
@@ -6065,7 +6647,7 @@ const REG_RISKS = [
     sev: "gates every non-US subscriber",
     sc: "amber",
     unlocks: "The global subscriber base. Every market is its own SCS-equivalent proceeding, generally on a local partner's spectrum.",
-    fails: "The addressable market collapses toward the US-only case — and the US alone is the hardest place to be a fourth carrier, with three incumbents already at scale.",
+    fails: "The addressable market collapses toward the US-only case — and the US alone is the hardest place to be a fourth carrier, with three incumbents already at scale. And a licence is not the end of it: the UK's cross-border power limit leaves Northern Ireland and the south-east corner of England with local cells at 2–3% of the normal rate, and a signal ~4 dB below Australia's on the same phones (measured, Ookla Dec 2026).",
     moves: "The denominator of the entire business case",
     to: ["network", null], toLbl: "the hybrid-network tab",
   },
@@ -6092,7 +6674,7 @@ const REG_KEEP = [
   { t: "Appendix C buildout milestones", d: "SINR/availability, uplink throughput and spectral-efficiency metrics at 2/4/9 years over 90% of each BEA's geography. Miss all first-interim metrics → final deadline accelerates a year; miss the final metrics → automatic license termination." },
   { t: "OOBE / PFD limits at the PCS boundary", d: "Aggregate emission caps protecting AT&T and Verizon neighbors, with cease-transmission obligations on substantiated interference — the regulatory ceiling on satellite power per beam." },
   { t: "NOAA coordination at 1695–1710 MHz", d: "Protection zones around federal weather-satellite earth stations constrain where n70 uplink runs at full power — inherited from Dish, now SpaceX's to manage." },
-  { t: "Per-country licensing abroad", d: "Every international market is its own SCS-equivalent proceeding on a partner's spectrum. The partnership model isn't just go-to-market — it's the regulatory strategy." },
+  { t: "Per-country licensing abroad", d: "Every international market is its own SCS-equivalent proceeding on a partner's spectrum. The partnership model isn't just go-to-market — it's the regulatory strategy. As of Dec 2026 Ookla measures service in 22 countries and territories (17 consumer markets); licence conditions differ visibly — see Measured → 22 markets." },
 ];
 
 const STD_PIPE = [
@@ -6155,6 +6737,14 @@ function VideoTab() {
           tab and move the numbers yourself.
         </p>
       </div>
+      <div className="mNote" style={{ borderColor: C.red }}>
+        <span className="mNoteK" style={{ color: C.red }}>FLAGGED FOR RE-CUT · Dec 2026</span>
+        <span>This film predates Ookla's December 2026 technical report and does not yet reflect it. Treat as superseded: Gen1 beam size
+          (now measured at 40–60 km near overhead), the fleet (~635 satellites in two shells, not a single 53° shell), satellite changes
+          shown as seamless (measured: a 15-second reassignment grid, half of handovers completing), and the absence of measured latency,
+          loading and international results. Until the re-cut, the{" "}
+          <button className="nextlink" style={{ display: "inline", margin: 0, padding: 0 }} onClick={() => window.__navTo("measured", "meas-intro")}>Measured tab</button> is the current word.</span>
+      </div>
       <div className="card" style={{ padding: 10 }}>
         <video id="roadmap-video" controls preload="metadata" poster="video-poster.jpg"
           style={{ width: "100%", display: "block", borderRadius: 10, background: "#000" }}
@@ -6184,6 +6774,12 @@ function VideoTab() {
           <button className="nextlink" style={{ display: "inline", margin: 0, padding: 0 }}
             onClick={() => window.__navTo("spectrum", "spec-seams")}>Spectrum → The seams</button>.
         </p>
+      </div>
+      <div className="mNote" style={{ borderColor: C.red }}>
+        <span className="mNoteK" style={{ color: C.red }}>FLAGGED FOR RE-CUT · Dec 2026</span>
+        <span>The rules in this film are unchanged, but it should gain the first measured example of a ground-level power ceiling shaping
+          coverage: the UK, where Ofcom's cross-border limit leaves border regions with local cells at 2–3% of the normal rate
+          (Ookla, Dec 2026).</span>
       </div>
       <div className="card" style={{ padding: 10 }}>
         <video id="seams-video" controls preload="metadata" poster="seams-poster.jpg"
@@ -6345,7 +6941,7 @@ function RegTab() {
           their own words and lists what to watch.
         </p>
         <div className="hilite">
-          <button className="hiliteBtn" onClick={() => window.__navTo("verdict", "")}>▸ The verdict — bull v bear, and six things to watch</button>
+          <button className="hiliteBtn" onClick={() => window.__navTo("verdict", "")}>▸ The verdict — bull v bear, and eleven things to watch</button>
         </div>
       </div>
       </div>
@@ -7469,6 +8065,7 @@ const TABS = [
   { id: "coverage", label: "Coverage" },
   { id: "serviceability", label: "Serviceability" },
   { id: "tech", label: "Technology" },
+  { id: "measured", label: "Gen1 · Measured" },
   { id: "network", label: "Hybrid Network" },
   { id: "reg", label: "Regulatory" },
   { id: "verdict", label: "The Verdict" },
@@ -7487,7 +8084,7 @@ function track(path, label) {
   } catch (e) {}
 }
 
-const HASH_TAB = { cov: "coverage", phy: "physics", svc: "serviceability", reg: "reg", ver: "verdict", vid: "video" };
+const HASH_TAB = { cov: "coverage", phy: "physics", svc: "serviceability", reg: "reg", ver: "verdict", vid: "video", meas: "measured" };
 function StarlinkMobileRoadmap() {
   const [tab, setTab] = useState(() => {
     try {
@@ -7735,12 +8332,35 @@ function StarlinkMobileRoadmap() {
         .bench { background: ${C.panel2}; border: 1px solid ${C.line}; border-radius: 6px; padding: 13px; }
         .benchT { font-size: 13.5px; font-weight: 600; margin-bottom: 5px; }
         .benchW { font-size: 12.5px; color: ${C.dim}; line-height: 1.55; }
+        .mChart { margin-bottom: 14px; }
+        .mTitle { font-size: 13.5px; font-weight: 600; color: ${C.text}; }
+        .mSub { font-family: var(--mono); font-size: 10px; letter-spacing: 0.06em; color: ${C.dim}; margin: 2px 0 9px; }
+        .mFoot { font-size: 11.5px; color: ${C.dim}; line-height: 1.5; margin-top: 7px; }
+        .mRow { display: grid; grid-template-columns: minmax(96px, 38%) 1fr auto; align-items: center; gap: 9px; padding: 2px 4px; border-radius: 4px; }
+        .mRow:hover { background: ${C.panel2}; }
+        .mRow:hover .mFill { filter: brightness(1.18); }
+        .mLbl { font-size: 12px; color: #C7D1E2; line-height: 1.3; }
+        .mTrack { display: block; height: 12px; border-left: 1px solid ${C.line}; }
+        .mFill { display: block; height: 12px; border-radius: 0 4px 4px 0; min-width: 2px; }
+        .mVal { font-family: var(--mono); font-size: 11.5px; color: ${C.text}; min-width: 52px; text-align: right; white-space: nowrap; }
+        .mLegend { display: flex; gap: 14px; flex-wrap: wrap; font-family: var(--mono); font-size: 10.5px; color: ${C.dim}; margin-bottom: 7px; }
+        .mLegend i { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 6px; vertical-align: -1px; }
+        .mTbl { width: 100%; border-collapse: collapse; min-width: 640px; }
+        .mTbl th { font-family: var(--mono); font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: ${C.dim};
+          text-align: left; padding: 8px 10px; border-bottom: 1px solid ${C.line}; }
+        .mTbl td { font-size: 12.5px; line-height: 1.5; color: #C7D1E2; padding: 9px 10px; border-bottom: 1px solid ${C.line}; vertical-align: top; }
+        .mTbl td:first-child { color: ${C.text}; font-weight: 600; }
+        .mTbl tr:last-child td { border-bottom: none; }
+        .mTbl tbody tr:hover td { background: ${C.panel2}; }
+        .mNote { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; font-size: 12.5px; line-height: 1.55; color: #C7D1E2;
+          border: 1px solid ${C.green}; border-radius: 6px; padding: 10px 12px; margin: 0 0 16px; background: ${C.panel}; }
+        .mNoteK { font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.12em; color: ${C.green}; flex: none; }
         @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; } }
       `}</style>
 
       <header className="hdr">
         <h1 className="title">Starlink <em>Mobile</em></h1>
-        <div className="kicker">Interactive Roadmap · Data as of Oct 2026</div>
+        <div className="kicker">Interactive Roadmap · Data as of Dec 2026</div>
         <p className="deck">From texts in a field to a fourth carrier.</p>
         <p className="sub">
           How SpaceX plans to turn 65 MHz of EchoStar spectrum — plus 2×7 MHz of 800 MHz low band from Grain (pending FCC) — a 5G constellation, and millions of small cells
@@ -7748,7 +8368,7 @@ function StarlinkMobileRoadmap() {
           skeptics included.
         </p>
         <a className="srcA" href="sources.html">Sources &amp; citations →</a>
-        <span className="buildTag">build v153 · what would change the verdict — every assumption, moved one at a time</span>
+        <span className="buildTag">build v154 · Gen1, measured — Ookla's December 2026 report, folded in</span>
           <div style={{ marginTop: 6 }}><span style={{ display: "inline-block", fontFamily: "var(--mono)", fontSize: 10.5, color: C.amber, border: `1px solid ${C.amber}`, borderRadius: 5, padding: "2px 8px", opacity: 0.9 }}>Base case: assumes SpaceX acquires Grain's 800 MHz licenses (pending) · agreement Oct 8 · NPRM vote Oct 29 · D2D filing due Dec 4, 2026</span></div>
         <details style={{ marginTop: 8, position: "relative", zIndex: 30, background: C.ink, borderRadius: 4 }}>
           <summary style={{ cursor: "pointer", fontFamily: "var(--mono)", fontSize: 10, letterSpacing: "0.1em", color: C.dim }}>CHANGELOG</summary>
@@ -7777,6 +8397,7 @@ function StarlinkMobileRoadmap() {
         {tab === "coverage" && <CoverageTab />}
         {tab === "serviceability" && <ServiceabilityTab />}
         {tab === "tech" && <TechTab />}
+        {tab === "measured" && <MeasuredTab />}
         {tab === "network" && <NetworkTab />}
         {tab === "reg" && <RegTab />}
         {tab === "verdict" && <VerdictTab />}

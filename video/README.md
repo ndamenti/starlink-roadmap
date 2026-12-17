@@ -1,5 +1,18 @@
 # Film pipeline — Starlink Mobile explainer (v2, Oct 2026)
 
+> **FLAGGED FOR RE-CUT (Dec 2026).** Both films predate Ookla Research's December 2026 technical report and are
+> marked as superseded on the site's Video tab. Before re-rendering, revise the narration (`narration.py`,
+> `narration_seams.py`) and the scenes that draw Gen1 or satellite hand-offs:
+>
+> - Gen1 beam size: 40–60 km across near overhead, 65–100 km at ~30° (was ~38 km / v91 figures).
+> - Fleet: ~635 satellites in two shells (53° and 43°), not one 53° shell; 3.5 satellites ≥25° up at 40° latitude, 1.5 at the equator.
+> - Satellite changes are not seamless today: a 15-second reassignment cycle carries 78% of dropped links; handovers
+>   complete ~50% of the time; ~70% of drops reconnect within two seconds.
+> - Add the measured service picture: 210 ms round trip, 86% of texts delivered (~16 s), US signal quality falling as traffic arrives.
+> - Add the international picture: 22 markets, and the UK cross-border power limit (seams film).
+>
+> All figures and their wording are on the site's Gen1 · Measured tab (`MeasuredTab` in `index.html`).
+
 Everything needed to re-cut `starlink-mobile-explainer.mp4`. Narration is fixed first; the visuals are cut to its beat marks.
 
 ## Layout
