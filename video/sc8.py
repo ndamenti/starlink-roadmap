@@ -1,7 +1,7 @@
 import sys, math; sys.path.insert(0,'/home/claude/v2')
 from lib import *
 B=lambda i: beat("s8",i)
-RISKS=[("GRAIN 800 MHz TRANSFER","FCC consent + a rule change\nvote Oct 29 · filing due Dec 4",AMBER),
+RISKS=[("GRAIN 800 MHz TRANSFER","FCC consent + a rule change\nproposed Oct 29 · contested, undecided",AMBER),
        ("ECHOSTAR CONSUMMATION","by Nov 30, 2027\n$2.4B escrow",RED),
        ("BUILDOUT MILESTONES","2 / 4 / 9 years\nor the licence ends",RED),
        ("PER-COUNTRY LICENSING","every market,\nits own approval",AMBER),

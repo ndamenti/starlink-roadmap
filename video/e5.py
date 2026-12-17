@@ -1,6 +1,6 @@
 import sys; sys.path.insert(0,'/home/claude/v2'); from elib import *
 B=lambda i: beat("e5",i)
-ROWS=[("−120 · current SCS cap",21.5,19.6,BLUE),("−114 · floated in draft NPRM",17.9,17.0,AMBER),("−110.6 · SpaceX's PCS waiver level",15.1,14.6,RED)]
+ROWS=[("−120 · current SCS cap",21.5,19.6,BLUE),("−114 · level FCC 26-71 asks about",17.9,17.0,AMBER),("−110.6 · SpaceX's PCS waiver level",15.1,14.6,RED)]
 def frame(t):
     im,d=canvas(); b=[B(i) for i in range(4)]; a=fade(t,0.2,1e9,0.5)
     head(d,t,"THE HARD CASE — 800 MHz AND PUBLIC SAFETY","assumes SpaceX acquires Grain's 800 MHz licenses (pending) · 851–874 MHz to scale",0.2,1e9)

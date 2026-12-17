@@ -3,7 +3,7 @@
 Single-page interactive tool covering SpaceX's spectrum holdings, direct-to-cell
 physics and capacity, satellite technology generations, the hybrid network plan,
 and regulatory/standards status. Data as of December 2026. The Gen1 · Measured tab carries the findings of Ookla Research's December 2026
-technical report on Starlink Mobile; both videos predate it and are flagged for a re-cut (see `video/README.md`).
+technical report on Starlink Mobile; both videos were re-cut for it in December 2026 (pipeline in `video/README.md`).
 
 ## Deploy to Railway (via GitHub)
 

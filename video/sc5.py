@@ -1,9 +1,9 @@
 import sys, math; sys.path.insert(0,'/home/claude/v2')
 from lib import *
 B=lambda i: beat("s5",i)
-TBL=[(650,28),(2000,44),(3000,50),(4000,54),(5000,57),(6000,60),(7000,62),(8000,63),(10000,66),(15000,70)]
+TBL=[(650,38),(2000,44),(3000,50),(4000,54),(5000,57),(6000,60),(7000,62),(8000,63),(10000,66),(15000,70)]
 def elev(f):
-    if f<=650: return 28.0
+    if f<=650: return 38.0
     for (f0,e0),(f1,e1) in zip(TBL,TBL[1:]):
         if f<=f1: k=(math.log(f)-math.log(f0))/(math.log(f1)-math.log(f0)); return e0+k*(e1-e0)
     return 70.0
@@ -34,7 +34,7 @@ def frame(t):
     cx,cy=gx+gw*0.72,830*SS
     showmap=t>b[3][1]+0.3
     if not showmap:
-        d.text((cx-150*SS,cy-155*SS),"BEAM FOOTPRINT · TOP-DOWN",font=mono(14),fill=DIM)
+        d.text((cx-150*SS,cy-155*SS),"BEAM FOOTPRINT · TOP-DOWN · modelled for the 2027 antenna",font=mono(14),fill=DIM)
         along=8.9/math.sin(ang)**2; cross=8.9/math.sin(ang); sc=105*SS/max(along,8.9); a2,b2=along*sc,cross*sc
         d.ellipse([cx-a2/2,cy-b2/2,cx+a2/2,cy+b2/2],fill=(91,168,255,55),outline=BLUE+(190,),width=2*SS)
         d.text((cx-a2/2,cy+b2/2+14*SS),f"{along:.0f} km along  x  {cross:.0f} km across",font=mono(14),fill=BLUE)
@@ -63,6 +63,7 @@ def frame(t):
     RX=1120*SS; panel(d,1120,150,1830,930)
     d.text((RX+40*SS,190*SS),"D2C FLEET",font=mono(15),fill=DIM); d.text((RX+40*SS,222*SS),f"{int(round(f/50)*50):,}",font=fnt(60,True),fill=TEXT)
     d.text((RX+40*SS,320*SS),"TYPICAL SERVING ELEVATION",font=mono(15),fill=DIM); d.text((RX+40*SS,352*SS),f"{e:.0f}°",font=fnt(48,True),fill=AMBER)
+    d.text((RX+190*SS,378*SS),"measured median today · Ookla, Dec 2026" if f<700 else "model · future fleets",font=mono(14),fill=DIM)
     d.text((RX+40*SS,440*SS),"SPECTRUM AVAILABLE TO YOUR CELL",font=mono(15),fill=DIM)
     for i in range(3):
         x0=RX+40*SS+i*175*SS; lit=i<lanes
